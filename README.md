@@ -16,6 +16,7 @@ Drop one `tools/` folder into an Obsidian (or any Markdown) vault. You get a sel
 - **One sky or two universes.** Keep everything in one graph, or [split it](#one-sky-or-two-universes) into universes such as work and personal: side by side on the page, never linked, one board each.
 - **Do it in Claude.** Click a task and Claude Code opens on it: it resumes the session the task came from, forks it if that session is open right now, or types the task into the live session when it runs in [wmux](#do-it-in-claude-and-wmux).
 - **Claude Code hooks.** Before each prompt, the top vault matches are added to Claude's context. Tool calls, subagents and skills show up live in the activity panel and as pulsing stars. A star they work on outside the view gets a marker on the frame edge; click it to fly there.
+- **Health radar.** One small radar per universe in the top-right corner, 0-100 on five axes: *Fresh* (notes changed in the last 30 days), *Linked* (notes with at least one link), *Flow* (tasks done this week vs still open), *Unblocked* (open tasks not waiting on others) and *Integrity* (no broken links or secrets). A dashed shape shows last week once a week of history exists. Turn it off under ⚙.
 - **Usage in the top bar.** Token counts from your local Claude Code transcripts. Plan limits (5-hour and weekly %) are available as an [opt-in](#security-notes).
 - **Standard library only.** Python 3.10+, no installs. The UI is one HTML file with no external requests.
 

@@ -139,6 +139,13 @@
   ::-webkit-scrollbar-corner { background:transparent; }
   @keyframes glowin { from { background:rgba(var(--hi),.35); } to { background:transparent; } }
   @media (max-width:640px) { #board { width:auto; right:12px; bottom:auto; max-height:40vh; } }
+  #health { position:fixed; top:calc(var(--top,44px) + 12px); right:12px; display:flex; gap:10px; background:var(--tint); border:1px solid var(--line); border-radius:6px; padding:6px 8px; z-index:2; font-size:10px; }
+  #health .r { text-align:center; }
+  #health .r b { color:rgb(var(--hi)); font-size:11px; }
+  #health .r .ts { color:var(--muted); display:block; }
+  #health svg { display:block; overflow:visible; }
+  #health text { fill:var(--muted); font:9px ui-monospace, Consolas, monospace; }
+  #health .low { fill:rgb(255,90,90); }
   #ctl { position:fixed; bottom:12px; left:12px; display:flex; gap:6px; z-index:1; }
   #ctl button { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; min-width:34px; height:34px; font:inherit; cursor:pointer; }
   #ctl button:hover { border-color:rgb(var(--hi)); color:rgb(var(--hi)); }
@@ -203,6 +210,7 @@
 </div>
 <div id="legend"></div>
 <canvas id="c"></canvas>
+<div id="health" hidden aria-label="Vault health per universe"></div>
 <div id="info"></div>
 <div id="tm" role="dialog" aria-modal="true" aria-labelledby="tmsec"><div class="box"><div class="meta"><span id="tmsec" class="sec"></span><span id="tmtags"></span></div><p id="tmbody" class="body"></p><div id="tmnotebox" hidden><label for="tmnote" class="sec">Your prompt or note</label><textarea id="tmnote" rows="3" maxlength="2000" placeholder="e.g. done: merged the fix on Friday. Or: use the shorter draft."></textarea></div><div class="acts"><button id="tmgo" class="go">▶ Do it in Claude</button><button id="tmtype" aria-expanded="false">✎ Type prompt</button><button id="tmdone">✓ Mark done</button><button id="tmcheck" title="A new Claude session checks live evidence (PRs, issues, mail, tickets, dates) for this task only, then moves it to Done or updates its status">🔍 Check if it's done</button><button id="tmcopy">Copy prompt</button><button id="tmnode">Show in graph</button><button id="tmx">Close</button></div><div id="tmmsg" class="msg" aria-live="polite"></div></div></div>
 <div id="board"><header id="boardh" title="Click to collapse or expand"><b>Tasks</b><span id="boardn" class="ts"></span><input id="bq" type="search" placeholder="Search tasks: words, ABC-123, need you, high" aria-label="Search tasks"></header><div id="btabs" class="btabs" role="tablist" aria-label="Which board"></div><div id="newtask" class="newbox"><textarea id="ntext" rows="2" maxlength="1000" placeholder="New task: describe it (Ctrl+Enter adds it)" aria-label="New task"></textarea><div class="row2"><select id="nsec" aria-label="Section for the new task"><option>Next</option><option>Ongoing</option><option>Open</option><option>Pending</option></select><button id="nadd">+ Add</button><button id="ngo" class="go" title="Adds it to Ongoing and opens a Claude session on it">▶ Add and do it</button><span id="nmsg" class="msg" aria-live="polite"></span></div></div><div id="boardb"></div></div>
@@ -215,7 +223,7 @@
   <button id="zmain" title="Follow YOU: zoom to it and what it is working on, and keep the camera on it as it moves (m). Click again, drag the map, or pick another star to stop." style="color:rgb(255,110,170)">●</button>
   <button id="zset" title="Settings" aria-haspopup="dialog" aria-expanded="false">⚙</button>
 </div>
-<div id="setbox" role="dialog" aria-label="Graph settings" hidden><b>Settings</b><label><input type="checkbox" id="s_uninames"> Universe names</label><label><input type="checkbox" id="s_frame"> Usage frame (lines around the graph)</label></div>
+<div id="setbox" role="dialog" aria-label="Graph settings" hidden><b>Settings</b><label><input type="checkbox" id="s_uninames"> Universe names</label><label><input type="checkbox" id="s_frame"> Usage frame (lines around the graph)</label><label><input type="checkbox" id="s_health"> Health radar (top right)</label></div>
 <script>
 const cv = document.getElementById('c'), cx = cv.getContext('2d');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -251,7 +259,7 @@ const catOf = n => Object.values(BOARD_FILES).includes(n.id) ? 'sun' : n.kind ==
 // universes ("universes" in vault-graph.json, e.g. work and personal): each one pulled to its own x-centre, left to
 // right in the order listed, with a clear gap; links between them neither pull nor draw. None set = one sky, as before
 // settings (the gear): this browser's own display choices, kept in localStorage
-const SET = { uniNames: true, frame: true };
+const SET = { uniNames: true, frame: true, health: true };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('vaultSettings') || '{}')); } catch (e) {}
 const saveSet = () => { try { localStorage.setItem('vaultSettings', JSON.stringify(SET)); } catch (e) {} };
 const UNI_RGB = ['100,150,230', '235,150,95', '170,130,235', '90,200,160'];
@@ -982,6 +990,9 @@ const fitUni = u => { touched = true; select(null); fitTo(nodes.filter(n => n.un
   const frm = document.getElementById('s_frame');
   frm.checked = SET.frame;
   frm.onchange = () => { SET.frame = frm.checked; saveSet(); frame(); };
+  const hl = document.getElementById('s_health');
+  hl.checked = SET.health;
+  hl.onchange = () => { SET.health = hl.checked; saveSet(); renderHealth(lastHealth); };
   const show = on => { box.hidden = !on; btn.setAttribute('aria-expanded', on); if (!on) return;
     const r = btn.getBoundingClientRect();  // beside the gear: to its left in the side column, above it in the bottom row
     if (r.left > 260) Object.assign(box.style, { top: r.top + 'px', right: innerWidth - r.left + 8 + 'px', left: 'auto', bottom: 'auto' });
@@ -1377,6 +1388,36 @@ function openTaskFromHash() {
   const li = document.querySelectorAll('#board li')[+m[1] - 1];
   if (li) li.click();
 }
+// health radar, one per universe: 0-100 per axis, bigger = better (scores come from vault.py health_summary)
+const H_TIP = { Fresh: 'notes changed in the last 30 days', Linked: 'notes with at least one link', Flow: 'done this week vs still open',
+  Unblocked: 'open tasks not waiting on others', Integrity: 'no broken links or secrets (−20 per problem)' };
+let lastHealth = null, healthKey = '';
+function radarSvg(axes, ghost) {
+  const K = Object.keys(axes), R = 42, c = 85, cy = 64;
+  const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / K.length; return [c + Math.cos(a) * R * v / 100, cy + Math.sin(a) * R * v / 100]; };
+  const poly = vals => K.map((k, i) => pt(i, vals[k] ?? 0).map(n => n.toFixed(1)).join(',')).join(' ');
+  const ring = f => `<polygon points="${K.map((k, i) => pt(i, f).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`;
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return `<svg width="170" height="124" viewBox="0 0 170 124" role="img" aria-label="${esc(K.map(k => k + ' ' + axes[k] + '%').join(', '))}">` +
+    [25, 50, 75, 100].map(ring).join('') +
+    K.map((k, i) => { const [x, y] = pt(i, 100); return `<line x1="${c}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`; }).join('') +
+    (ghost ? `<polygon points="${poly(ghost)}" fill="none" stroke="rgba(${HI},.45)" stroke-dasharray="3 2"><title>a week ago</title></polygon>` : '') +
+    `<polygon points="${poly(axes)}" fill="rgba(${HI},.22)" stroke="rgb(${HI})" stroke-width="1.5"/>` +
+    K.map((k, i) => { const [x, y] = pt(i, 128); return `<text x="${x}" y="${y + 3}" text-anchor="middle" class="${axes[k] < 40 ? 'low' : ''}"><title>${esc(k)}: ${axes[k]}%, ${esc(H_TIP[k] || '')}</title>${esc(k)} ${axes[k]}</text>`; }).join('') +
+    '</svg>';
+}
+function renderHealth(h) {
+  lastHealth = h;
+  const el = document.getElementById('health');
+  el.hidden = !h || !SET.health;
+  if (el.hidden) return;
+  const key = JSON.stringify(h);
+  if (key === healthKey) return;  // redraw only when a score changes
+  healthKey = key;
+  el.innerHTML = Object.entries(h).map(([u, x]) =>
+    `<div class="r"><b>${u}</b><span class="ts">${x.notes} notes · ${x.open} open · ${x.pending} waiting</span>${radarSvg(x.axes, x.week_ago)}</div>`).join('');
+}
+
 let flashTimer, htmlVer = null;
 async function poll() {
   try {
@@ -1390,6 +1431,7 @@ async function poll() {
     renderLog(st.log || [], st.now || Date.now() / 1000);
     SESS = st.sessions || {};
     renderUsage(st.usage);
+    renderHealth(st.health);
     if (st.board_files) BOARD_FILES = st.board_files; else if (st.board_file) BOARD_FILES = { '': st.board_file };
     renderBoard(st.boards || (st.board && { '': st.board }));
     const names = Object.entries(active).filter(([, v]) => v.kind === 'agent').map(([k]) => k);

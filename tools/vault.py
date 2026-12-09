@@ -560,6 +560,67 @@ def tool_detail(tool, inp):
     return ""
 
 
+HEALTH = {"t": 0, "data": None}
+
+
+def health_summary(max_age=60):
+    """Per-universe health radar, 0-100 per axis (bigger = better). Cached; recomputed at most once a minute."""
+    if HEALTH["data"] and time.time() - HEALTH["t"] < max_age:
+        return HEALTH["data"]
+    try:
+        g = json.load(open(os.path.join(GRAPH, "graph.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    v = heal.Vault(ROOT, CFG)  # read-only here: problems/secrets are collected, nothing is committed
+    v.heal_wikilinks(); v.check_mdlinks(); v.scan_secrets()
+    linked = {x for a, b, k in g["edges"] if k == "links" for x in (a, b)}
+    today, now = dt.date.today(), time.time()
+    out = {}
+    for u, path in BOARDS.items():
+        notes = [n for n, x in g["nodes"].items() if x["kind"] == "note" and (x.get("uni") or "") == u
+                 and not os.path.basename(n).startswith("_")]
+        ages = [now - os.path.getmtime(os.path.join(ROOT, n)) for n in notes if os.path.exists(os.path.join(ROOT, n))]
+        b = read_board(path)
+        done7 = 0
+        for t in b["Done"]:
+            m = re.search(r"\b(\d{1,2} [A-Z][a-z]{2})(?: (\d{4}))?\b", t[:40])  # "9 Dec:" or "[done] 9 Dec 2026:"
+            try:
+                d = dt.datetime.strptime(f"{m.group(1)} {m.group(2) or today.year}", "%d %b %Y").date() if m else None
+            except ValueError:
+                d = None
+            if d and d > today:
+                d = d.replace(year=d.year - 1)
+            done7 += bool(d and (today - d).days < 7)
+        active = len(b["Ongoing"]) + len(b["Next"]) + len(b["Open"])
+        probs = sum(1 for p in v.problems if not u or f" {u}/" in p)
+        secrets = sum(1 for r in v.secrets if not u or r.startswith(u + "/"))
+        pct = lambda a, n: round(100 * a / n) if n else 100  # noqa: E731
+        out[u or "vault"] = {
+            "axes": {
+                "Fresh": pct(sum(a < 30 * 86400 for a in ages), len(ages)),  # changed in the last 30 days
+                "Linked": pct(sum(n in linked for n in notes), len(notes)),   # has at least one real link
+                "Flow": pct(done7, done7 + active),                           # done this week vs still open
+                "Unblocked": pct(active, active + len(b["Pending"])),        # not waiting on others
+                "Integrity": 0 if secrets else max(0, 100 - 20 * probs),      # broken links -20 each; a secret = 0
+            },
+            "notes": len(notes), "open": active, "pending": len(b["Pending"]), "done7": done7,
+            "problems": probs, "secrets": secrets,
+        }
+    try:  # one snapshot a day; the page draws the one from a week ago as a ghost shape
+        hist = json.load(open(os.path.join(GRAPH, "health-history.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        hist = {}
+    hist[today.isoformat()] = {u: x["axes"] for u, x in out.items()}
+    hist = {k: hist[k] for k in sorted(hist)[-60:]}
+    with open(os.path.join(GRAPH, "health-history.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(hist, fh)
+    old = [k for k in hist if k <= (today - dt.timedelta(days=7)).isoformat()]
+    for u in out:
+        out[u]["week_ago"] = hist[old[-1]].get(u) if old else None
+    HEALTH.update(t=time.time(), data=out)
+    return out
+
+
 def read_activity():
     try:
         with open(ACTIVITY, encoding="utf-8") as fh:
@@ -1082,7 +1143,7 @@ def serve(root, idle=None):
                                               "board_file": board_rel(next(iter(BOARDS))), "sessions": board_sessions(),
                                               "boards": {u: read_board(b) for u, b in BOARDS.items()},
                                               "board_files": {u: board_rel(u) for u in BOARDS},
-                                              "usage": usage_summary()}).encode(), "application/json"
+                                              "usage": usage_summary(), "health": health_summary()}).encode(), "application/json"
                 elif p in files:
                     if p == "/graph.json":
                         state["seen"] = time.time()  # the page polls this, so it proves a tab is open
