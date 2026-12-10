@@ -65,6 +65,8 @@
   .btabs:empty { display:none; }
   .btabs button { flex:1; padding:4px 8px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font:inherit; cursor:pointer; }
   .btabs button.on { color:#0b1512; background:rgb(var(--u)); border-color:rgb(var(--u)); font-weight:bold; }
+  #log .row.new { animation:rowin .5s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rowin { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
   #log .row { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #log .ts { color:var(--muted); margin-right:6px; }
   #log .who { margin-right:6px; }
@@ -200,11 +202,142 @@
   #legend > div { border-radius:4px; padding:0 4px; }
   #legend > div:hover { background:#13221d; }
   #legend > div.on { background:#1b2e27; outline:1px solid currentColor; }
+  /* Lunar theme: borderless; panels are a see-through dark tint fading into the sky; no icon glyphs */
+  body.lunar { --bg:#03060a; --hi:94,224,255; --text:#e8f4f8; --muted:#8aa3ad; --panel:rgba(2,5,9,.55); --line:transparent; --tint:rgba(2,5,9,.5); font-family:Bahnschrift,"Segoe UI",system-ui,sans-serif; }
+  body.lunar #bar { background:linear-gradient(180deg,rgba(2,5,9,.8),rgba(2,5,9,0)); border:0; }
+  body.lunar :is(#legend,#board,#log,#info,#setbox,#meet,#health,#tm .box) { border:0 !important; box-shadow:none !important; backdrop-filter:none !important; }
+  body.lunar #board { background:linear-gradient(90deg,rgba(2,5,9,.62),rgba(2,5,9,.45) 75%,rgba(2,5,9,.15)); }
+  body.lunar #info { background:linear-gradient(270deg,rgba(2,5,9,.7),rgba(2,5,9,.5) 75%,rgba(2,5,9,.2)); }
+  body.lunar :is(#log,#legend,#setbox) { background:rgba(2,5,9,.5); }
+  body.lunar :is(button,select,input,textarea) { border-color:transparent !important; background-color:rgba(140,230,255,.06); color:var(--text); font-family:inherit; }
+  body.lunar #bar .t, body.lunar header b { letter-spacing:.16em; text-transform:uppercase; }
+  /* idle Cradle: the panels fade out, five quiet readouts stay */
+  :is(#bar,#legend,#board,#log,#info,#ctl,#health,#meet) { transition:opacity .4s; }
+  body.idle :is(#bar,#legend,#board,#log,#info,#ctl,#health,#meet,#setbox,#rail) { opacity:0 !important; pointer-events:none; transition:opacity 1.5s; }
+  #idlehud { position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .4s; z-index:8; font:11px Bahnschrift,"Segoe UI",system-ui,sans-serif; letter-spacing:.2em; text-transform:uppercase; color:#8aa3ad; }
+  body.idle #idlehud { opacity:1; transition:opacity 1.5s; }
+  :is(#rail,#bar .t,#cst,#ckw) { transition:opacity .4s; }
+  body.calm :is(#board,#health,#legend,#ctl,#rail,#bar .t,#cst,#ckw) { opacity:0 !important; pointer-events:none; transition:opacity 1.2s; }
+  #idlehud > div { position:absolute; }
+  #idlehud .clk { left:0; right:0; top:5vh; text-align:center; }
+  #idlehud .clk b { display:block; font:300 64px Bahnschrift,system-ui; letter-spacing:.08em; color:#e8f4f8; text-shadow:0 0 24px rgba(94,224,255,.35); }
+  #idlehud .tl { left:36px; top:30px; } #idlehud .tr { right:36px; top:30px; text-align:right; }
+  #idlehud .bl { left:36px; bottom:34px; } #idlehud .br { right:36px; bottom:34px; text-align:right; }
+  #idlehud .bl b { font:600 30px Bahnschrift,system-ui; color:#e8f4f8; margin:0 18px 0 10px; vertical-align:-4px; }
+  #idlehud .bl b.o { color:#8aa3ad; }
+  #idlehud .m { display:inline-block; width:90px; height:8px; margin:0 8px; vertical-align:middle; background:repeating-linear-gradient(115deg,rgba(255,255,255,.1) 0 4px,transparent 4px 7px); }
+  #idlehud .m i { display:block; height:100%; background:repeating-linear-gradient(115deg,var(--c) 0 4px,transparent 4px 7px); filter:drop-shadow(0 0 4px var(--c)); }
+  /* Blueprint v8 layout (lunar only): top bar with one universe switch, text rail, tasks left, health right, chips + toolbar bottom */
+  .lun { display:none; }
+  body.lunar .lun { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+  body.lunar .lun[hidden] { display:none; }
+  body.lunar :is(#reason,#stamp,#flash,#usage,#running,#chips,#ago,#askbox,#btabs,#newtask,#zhi,#zwork,#zpers,#zset) { display:none !important; }
+  .dia { width:7px; height:7px; display:inline-block; transform:rotate(45deg); background:currentColor; flex:none; }
+  body.lunar #bar { height:64px; padding:0 20px 0 24px; gap:18px; flex-wrap:nowrap; font-size:12.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  body.lunar #bar .t { display:inline-flex; align-items:center; gap:12px; color:var(--text); font-size:15px; font-weight:600; white-space:nowrap; }
+  body.lunar #bar .t span { color:rgb(var(--hi)); font-weight:400; }
+  body.lunar #bar .t::before { content:""; width:13px; height:13px; border:1.5px solid rgb(var(--hi)); transform:rotate(45deg); box-shadow:0 0 10px rgba(var(--hi),.6), inset 0 0 6px rgba(var(--hi),.5); }
+  body.lunar #bar b { color:var(--text); font-weight:600; letter-spacing:.02em; }
+  #useg { background:rgba(255,255,255,.04); border-radius:3px; padding:2px; gap:0 !important; }
+  #useg button { background:none !important; border:0; padding:5px 18px; font:inherit; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); cursor:pointer; }
+  #useg button.on { color:rgb(var(--hi)); text-shadow:0 0 10px rgba(var(--hi),.7); }
+  #ckw { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }  /* the screen's true centre, same as the activity line */
+  body.lunar #toks { margin-left:auto; }
+  #ckw .in { position:relative; }
+  #ck { width:280px; height:32px; padding:0 70px 0 12px; border-radius:3px; background:rgba(255,255,255,.04) !important; font-size:13px; letter-spacing:.04em; }
+  #ck:focus { outline:1px solid rgba(var(--hi),.5); }
+  #ckw kbd { position:absolute; right:10px; top:8px; font-size:11px; color:var(--muted); letter-spacing:.1em; pointer-events:none; }
+  #ckl { position:absolute; top:calc(100% + 6px); left:0; width:420px; background:rgba(2,5,9,.94); padding:6px 0; text-transform:none; letter-spacing:0; font-size:13px; z-index:5; }
+  #ckl > div { display:flex; gap:12px; padding:6px 12px; cursor:pointer; color:var(--text); overflow:hidden; text-overflow:ellipsis; }
+  #ckl > div.on { background:rgba(var(--hi),.12); color:rgb(var(--hi)); }
+  #ckl .k { flex:none; width:86px; color:var(--muted); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; padding-top:2px; }
+  #toks i { font-style:normal; opacity:.35; }
+  .mtr { --c:#cfe6ee; }
+  .mtr .m { width:64px; height:8px; background:repeating-linear-gradient(115deg,rgba(255,255,255,.1) 0 4px,transparent 4px 7px); }
+  .mtr .m i { display:block; height:100%; background:repeating-linear-gradient(115deg,var(--c) 0 4px,transparent 4px 7px); filter:drop-shadow(0 0 3px var(--c)); }
+  .mtr.warm { --c:rgb(255,190,70); color:rgb(255,190,70); } body.lunar .mtr.warm b { color:rgb(255,190,70); }
+  .mtr.hot { --c:rgb(255,70,95); color:rgb(255,110,130); text-shadow:0 0 12px rgba(255,70,95,.8); } body.lunar .mtr.hot b { color:rgb(255,140,155); }
+  #rail { position:fixed; left:16px; top:calc(var(--top,64px) + 8px); bottom:16px; width:44px; flex-direction:column; align-items:center; gap:10px; z-index:3; }
+  #rail button { writing-mode:vertical-rl; transform:rotate(180deg); background:none !important; border:0; padding:12px 6px; font:inherit; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); cursor:pointer; }
+  #rail button.on { color:rgb(var(--hi)); text-shadow:0 0 12px rgba(var(--hi),.9); }
+  #rail button:last-child { margin-top:auto; }
+  body.lunar #board { left:0; top:var(--top,64px); bottom:0; width:470px; padding:6px 24px 0 80px; border-radius:0; background:linear-gradient(90deg,rgba(2,5,9,.62),rgba(2,5,9,.5) 55%,rgba(2,5,9,0)); }
+  body.notasks #board { display:none; }
+  body.lunar #board header { position:static; background:none; padding:8px 4px 10px; font-size:15px; }
+  body.lunar #board header > b span { color:rgb(var(--hi)); font-weight:400; }
+  body.lunar #boardn { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  body.lunar #board .needyou { color:rgb(255,190,70); animation:none; font-weight:600; }
+  body.lunar #board details { border:0; }
+  body.lunar #board summary { padding:9px 4px; font-size:12.5px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; }
+  body.lunar #board ul { padding:0 4px 8px; }
+  body.lunar #board li { position:relative; padding:7px 4px 9px 20px; margin:2px 0; }
+  body.lunar #board li::before { content:""; position:absolute; left:3px; top:14px; width:6px; height:6px; transform:rotate(45deg); background:rgb(var(--rgb,140,200,230)); box-shadow:0 0 8px rgb(var(--rgb,140,200,230)); }
+  body.lunar #board li.task { border:0; border-radius:0; background:none; animation:none; }
+  body.lunar #board li.isrec { outline:0; }
+  body.lunar #board .sev { background:none !important; border:0 !important; padding:0; margin:0 10px 2px 0; font-size:10.5px; letter-spacing:.14em; font-weight:600; }
+  body.lunar #board .youtag { display:none; }
+  body.lunar #board .txt { font-size:14px; line-height:1.4; color:var(--text); }
+  body.lunar .prog .pl { color:var(--muted); font-size:11.5px; min-width:0; order:2; }
+  body.lunar .prog .pb { height:8px; border-radius:0; background:repeating-linear-gradient(115deg,rgba(255,255,255,.08) 0 6px,transparent 6px 9px); }
+  body.lunar .prog .pb i { border-radius:0; box-shadow:none; background:repeating-linear-gradient(115deg,rgb(var(--rgb,var(--hi))) 0 6px,transparent 6px 9px); filter:drop-shadow(0 0 3px rgb(var(--rgb,var(--hi)))); }
+  body.lunar #health { top:0; bottom:0; right:0; width:400px; display:block; padding:calc(var(--top,64px) + 14px) 22px 20px 76px; border-radius:0; overflow:auto;
+                       background:linear-gradient(270deg,rgba(2,5,9,.62),rgba(2,5,9,.5) 60%,rgba(2,5,9,0)); font-size:12.5px; }
+  body.lunar #health[hidden] { display:none; }
+  #health .hh { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  #health .hh b { font-size:15px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; } #health .hh b span { color:rgb(var(--hi)); font-weight:400; }
+  #health .cap { font-size:11px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  #health .score { font-size:40px; font-weight:600; margin-left:auto; }
+  #health .delta { font-size:12px; padding:1px 7px; letter-spacing:.06em; }
+  .sbar { flex:1; height:8px; background:repeating-linear-gradient(115deg,rgba(255,255,255,.08) 0 6px,transparent 6px 9px); }
+  .sbar i { display:block; height:100%; background:repeating-linear-gradient(115deg,var(--c) 0 6px,transparent 6px 9px); filter:drop-shadow(0 0 3px var(--c)); }
+  #health .row { padding:8px 4px; } #health .row > div:first-child { display:flex; align-items:center; gap:10px; }
+  #health .row .k { width:82px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  #health .row .sub { color:#4e6670; font-size:11.5px; margin:3px 0 0 92px; }
+  body.lunar #health svg text { fill:#8aa3ad; font:10px Bahnschrift,system-ui; }
+  body.lunar #log { left:480px; right:480px; top:calc(var(--top,64px) + 2px); bottom:auto; height:auto; max-height:none; width:auto; background:none; font-size:12.5px; }
+  body.lunar #log header { justify-content:center; border:0; padding:8px 16px; gap:10px; }
+  body.lunar #log header > b { display:none; }
+  body.lunar #log:not(.min) { background:rgba(2,5,9,.6); }
+  body.lunar #log { transition:background .45s; }
+  body.lunar #log .body { display:block !important; max-height:0; opacity:0; padding-top:0; padding-bottom:0; overflow:hidden;
+                          transition:max-height .5s cubic-bezier(.2,.8,.2,1), opacity .35s, padding .5s; }
+  body.lunar #log:not(.min) .body { max-height:40vh; opacity:1; padding-top:6px; padding-bottom:10px; overflow:auto; }
+  #logline .w { font-weight:600; letter-spacing:.06em; color:var(--text); } #logline .d { color:var(--muted); } #logline .t { color:#4e6670; letter-spacing:.1em; }
+  #logline { max-width:100%; overflow:hidden; }
+  body.lunar #logline { display:inline-grid; }
+  #logline .llr { grid-area:1 / 1; display:flex; align-items:center; gap:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #logline .llr.in { animation:llin .45s cubic-bezier(.2,.8,.2,1) both; }
+  #logline .llr.out { animation:llout .4s ease-in both; }
+  @keyframes llin { from { transform:translateY(110%); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes llout { from { transform:none; opacity:1; } to { transform:translateY(-110%); opacity:0; } }
+  @media (prefers-reduced-motion:reduce) { #logline .llr.in, #logline .llr.out { animation:none; } }
+  body.lunar #legend { left:480px; top:auto; bottom:16px; width:auto; max-width:calc(100vw - 1110px); display:flex; flex-wrap:wrap-reverse; gap:6px 16px; padding:0; background:none; font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  body.lunar #legend i { width:7px; height:7px; transform:rotate(45deg); border-radius:0 !important; clip-path:none !important; display:inline-block; margin-right:8px; vertical-align:1px; }
+  body.lunar #legend > div:hover, body.lunar #legend > div.on { background:none; outline:0; color:var(--text); text-shadow:0 0 8px rgba(var(--hi),.6); }
+  body.lunar #ctl { top:auto; bottom:14px; right:420px; left:auto; flex-direction:row; gap:2px; }
+  body.lunar #ctl button { min-width:38px; height:38px; background:none; font-size:15px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted) !important; }
+  body.lunar #ctl button:hover, body.lunar #ctl button.on { color:#fff !important; text-shadow:0 0 8px #fff; }
+  body.lunar #zout { order:-1; } body.lunar :is(#zfit,#zmain) { font-size:12.5px !important; padding:0 8px; }
+  body.lunar #setbox { left:76px !important; right:auto !important; top:auto !important; bottom:20px !important; z-index:6; width:340px; padding:18px 20px 16px;
+                       background:rgba(3,7,12,.97) !important; box-shadow:0 0 0 1px rgba(140,230,255,.12), 0 12px 40px rgba(0,0,0,.7) !important; font-size:13.5px; }
+  body.lunar #setbox > b { display:block; margin-bottom:8px; font-size:12px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:rgb(var(--hi)); }
+  body.lunar #setbox label { margin-top:0; padding:7px 0; gap:12px; white-space:normal; }
+  body.lunar #setbox input[type=checkbox] { accent-color:rgb(var(--hi)); width:15px; height:15px; margin:0; flex:none; }
+  body.lunar #setbox label:has(#s_frame) { display:none; }
+  body.lunar #s_idleprev { margin-top:12px; background:rgba(var(--hi),.1) !important; color:rgb(var(--hi)); }
+  body.lunar #s_idleprev:hover { background:rgba(var(--hi),.2) !important; }
+  body.sel.lunar #log { right:calc(var(--panelW) + 12px); } body.sel.lunar #ctl { right:calc(var(--panelW) + 12px); }
+  #s_idleprev { margin-top:10px; width:100%; padding:6px 10px; font:inherit; cursor:pointer; letter-spacing:.12em; text-transform:uppercase; font-size:12px; }
+  #idlehud .rs { margin-top:6px; color:#4e6670; } #idlehud .br div + div { margin-top:6px; color:#4e6670; }
 </style>
 </head>
 <body>
 <div id="bar">
   <span class="t">Vault graph</span>
+  <span id="cst" class="lun"></span>
+  <span id="useg" class="lun" role="tablist" aria-label="Universe (keys 1, 2, ...)" hidden></span>
+  <span id="ckw" class="lun"><span class="in"><input id="ck" type="search" placeholder="Search or ask Claude" aria-label="Find a star, ask Claude or add a task (Ctrl K)" autocomplete="off"><kbd>Ctrl K</kbd><div id="ckl" hidden></div></span></span>
+  <span id="toks" class="lun"></span><span id="m5" class="lun mtr" hidden></span><span id="mw" class="lun mtr" hidden></span>
   <span id="reason"></span>
   <span id="stamp"></span>
   <span id="flash">updated</span>
@@ -212,13 +345,14 @@
   <span id="stale">server stopped: run python tools/vault.py ui</span>
   <span id="running"></span>
 </div>
+<nav id="rail" class="lun" aria-label="Panels"><button data-p="tasks" class="on">Tasks</button><button data-p="log">Activity</button><button data-p="set">Settings</button></nav>
 <div id="legend"></div>
 <canvas id="c"></canvas>
 <div id="health" hidden aria-label="Vault health per universe"></div>
 <div id="info"></div>
 <div id="tm" role="dialog" aria-modal="true" aria-labelledby="tmsec"><div class="box"><div class="meta"><span id="tmsec" class="sec"></span><span id="tmtags"></span></div><p id="tmbody" class="body"></p><div id="tmnotebox" hidden><label for="tmnote" class="sec">Your prompt or note</label><textarea id="tmnote" rows="3" maxlength="2000" placeholder="e.g. done: merged the fix on Friday. Or: use the shorter draft."></textarea></div><div class="acts"><button id="tmgo" class="go">▶ Do it in Claude</button><button id="tmtype" aria-expanded="false">✎ Type prompt</button><button id="tmdone">✓ Mark done</button><button id="tmcheck" title="A new Claude session checks live evidence (PRs, issues, mail, tickets, dates) for this task only, then moves it to Done or updates its status">🔍 Check if it's done</button><button id="tmcopy">Copy prompt</button><button id="tmnode">Show in graph</button><button id="tmx">Close</button></div><div id="tmmsg" class="msg" aria-live="polite"></div></div></div>
 <div id="board"><header id="boardh" title="Click to collapse or expand"><b>Tasks</b><span id="boardn" class="ts"></span><input id="bq" type="search" placeholder="Search tasks: words, ABC-123, need you, high" aria-label="Search tasks"></header><div id="btabs" class="btabs" role="tablist" aria-label="Which board"></div><div id="newtask" class="newbox"><textarea id="ntext" rows="2" maxlength="1000" placeholder="New task: describe it (Ctrl+Enter adds it)" aria-label="New task"></textarea><div class="row2"><select id="nsec" aria-label="Section for the new task"><option>Next</option><option>Ongoing</option><option>Open</option><option>Pending</option></select><button id="nadd">+ Add</button><button id="ngo" class="go" title="Adds it to Ongoing and opens a Claude session on it">▶ Add and do it</button><span id="nmsg" class="msg" aria-live="polite"></span></div></div><div id="boardb"></div></div>
-<div id="log"><header id="logh" title="Click to collapse or expand"><b>Activity</b><span id="chips"></span><span id="ago" class="ts"></span></header><div class="body" id="logb"></div><div id="askbox" class="newbox"><textarea id="atext" rows="1" maxlength="2000" placeholder="Prompt Claude: opens a new session with this (Ctrl+Enter)" aria-label="Prompt for a new Claude session"></textarea><div class="row2"><button id="askgo" class="go">▶ Send to Claude</button><span id="amsg" class="msg" aria-live="polite"></span></div></div></div>
+<div id="log"><header id="logh" title="Click to collapse or expand"><b>Activity</b><span id="logline" class="lun"></span><span id="chips"></span><span id="ago" class="ts"></span></header><div class="body" id="logb"></div><div id="askbox" class="newbox"><textarea id="atext" rows="1" maxlength="2000" placeholder="Prompt Claude: opens a new session with this (Ctrl+Enter)" aria-label="Prompt for a new Claude session"></textarea><div class="row2"><button id="askgo" class="go">▶ Send to Claude</button><span id="amsg" class="msg" aria-live="polite"></span></div></div></div>
 <div id="ctl">
   <button id="zin" title="Zoom in (+)">+</button>
   <button id="zout" title="Zoom out (-)">−</button>
@@ -227,11 +361,12 @@
   <button id="zmain" title="Follow YOU: zoom to it and what it is working on, and keep the camera on it as it moves (m). Click again, drag the map, or pick another star to stop." style="color:rgb(255,110,170)">●</button>
   <button id="zset" title="Settings" aria-haspopup="dialog" aria-expanded="false">⚙</button>
 </div>
-<div id="setbox" role="dialog" aria-label="Graph settings" hidden><b>Settings</b><label><input type="checkbox" id="s_uninames"> Universe names</label><label><input type="checkbox" id="s_frame"> Usage frame (lines around the graph)</label><label><input type="checkbox" id="s_health"> Health radar (top right)</label></div>
+<div id="setbox" role="dialog" aria-label="Graph settings" hidden><b>Settings</b><label><input type="checkbox" id="s_uninames"> Universe names</label><label><input type="checkbox" id="s_frame"> Usage frame (lines around the graph)</label><label><input type="checkbox" id="s_health"> Health panel</label><label><input type="checkbox" id="s_idle"> Screensaver when Claude is idle (1 min)</label><button id="s_idleprev">Preview screensaver</button></div>
+<div id="idlehud" aria-hidden="true"><div class="tl">Vault Graph // idle</div><div class="clk"><b id="ihclk"></b><span id="ihdate"></span></div><div class="tr" id="ihweek"></div><div class="bl" id="ihidx"></div><div class="br" id="ihme"></div></div>
 <script>
-const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const cv = document.getElementById('c'); let cx = cv.getContext('2d');  // let: the sky is painted once into its own canvas
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const HI = '79,192,141', EDGE = '120,160,145', BG = '#0b1512';
+let HI = '79,192,141', EDGE = '120,160,145', BG = '#0b1512', FONT = 'ui-monospace, Consolas, monospace';
 // the centre star is you, working through an AI; its name comes from vault-graph.json "ai_name" (default Claude)
 const AI = (n => n && !n.startsWith('__') ? n : 'Claude')(document.querySelector('meta[name=vault-ai]')?.content), YOU = `YOU (${AI})`;
 // colour per node type (agents stand out)
@@ -256,6 +391,7 @@ let touchTs = {}, linkAnim = {};
 let retract = null, lastIdleTs;  // lastIdleTs: newest main idle seen; undefined until the first poll, so a page load does not pan
 function panToMain() {  // centre the main star at the current zoom; leaves the camera alone while a star's details are open
   if (pinned || !nodes.length) return;
+  if (SET.lunar && !follow) return fitAll();  // lunar: keep the picked universe centred, not the Claude star
   if (mainTouched.length) glideTo(MAIN.p.x, MAIN.p.y, view.k); else glideTo(0, 0, view.k);  // idle: it is heading home
 }  // {list, t0}: the main star's lines pulling back in after it went idle  // 'actor|note id' -> newest tool call seen on it; -> when its connect animation started
 const catOf = n => Object.values(BOARD_FILES).includes(n.id) ? 'sun' : n.kind === 'entity' ? 'entity' : /(^|\/)agents\//.test(n.id) ? 'agent' : /(^|\/)skills\//.test(n.id) ? 'skill'
@@ -263,10 +399,21 @@ const catOf = n => Object.values(BOARD_FILES).includes(n.id) ? 'sun' : n.kind ==
 // universes ("universes" in vault-graph.json, e.g. work and personal): each one pulled to its own x-centre, left to
 // right in the order listed, with a clear gap; links between them neither pull nor draw. None set = one sky, as before
 // settings (the gear): this browser's own display choices, kept in localStorage
-const SET = { uniNames: true, frame: true, health: true };
+const SET = { uniNames: true, frame: true, health: true, lunar: true, idle: true };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('vaultSettings') || '{}')); } catch (e) {}
+SET.lunar = true;  // the lunar theme is the only theme
 const saveSet = () => { try { localStorage.setItem('vaultSettings', JSON.stringify(SET)); } catch (e) {} };
-const UNI_RGB = ['100,150,230', '235,150,95', '170,130,235', '90,200,160'];
+const UNI_RGB = ['94,224,255', '169,139,255', '255,190,70', '110,255,170'];
+{  // Lunar theme: cool cyan and white on blue-black; Claude is the white star
+  HI = '94,224,255'; EDGE = '140,200,230'; BG = '#03060a'; FONT = 'Bahnschrift, "Segoe UI", system-ui, sans-serif';
+  for (const [k, rgb] of Object.entries({ agent: '169,139,255', subagent: '110,255,170', skill: '255,190,70', memory: '94,224,255', work: '200,230,240',
+    entity: '150,170,185', note: '120,140,150', sun: '255,214,120', main: '255,255,255' })) if (CAT[k]) CAT[k].rgb = rgb;
+  document.body.classList.add('lunar');
+  document.querySelector('#bar .t').innerHTML = 'Vault <span>Graph</span>';
+  document.getElementById('zfit').textContent = 'Fit'; document.getElementById('zmain').textContent = 'Follow';
+  document.getElementById('zmain').style.color = ''; document.getElementById('log').classList.add('min');
+}
+let skyBox = null;  // the whole sky's centre and radius: the cradle rings use it when there is only one universe
 let UNIS = [], UNI = {}, uniX = {}, uniBox = {};
 function placeUnis(g) {
   UNIS = (g.universes || []).filter(u => nodes.some(n => n.uni === u));
@@ -277,6 +424,8 @@ function placeUnis(g) {
     let x = 0; UNIS.forEach((u, i) => { uniX[u] = x + r[i]; x += 2 * r[i] + 680; });
     const mid = (x - 680) / 2; UNIS.forEach(u => uniX[u] -= mid);
   }
+  const sw = document.getElementById('useg'); sw.innerHTML = ''; sw.hidden = UNIS.length < 2;  // one switch button per universe
+  for (const u of UNIS) { const b = document.createElement('button'); b.dataset.u = u; b.textContent = u; b.onclick = () => setUni(u); sw.appendChild(b); }
   const ctl = document.getElementById('ctl'), zm = document.getElementById('zmain');
   ctl.querySelectorAll('.uni').forEach(b => b.remove());
   if (UNIS.length > 1) UNIS.forEach((u, i) => {  // one fit button per universe, keys 1..9
@@ -286,6 +435,8 @@ function placeUnis(g) {
 }
 function boxUnis() {  // where each universe's name goes (its top-left corner) and how wide its glow is
   uniBox = {};
+  if (nodes.length) { const xs = nodes.map(n => n.p.x), ys = nodes.map(n => n.p.y);
+    skyBox = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, r: Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2 + 40 }; }
   if (UNIS.length < 2) return;
   for (const u of UNIS) {
     const l = nodes.filter(n => n.uni === u); if (!l.length) continue;
@@ -325,6 +476,10 @@ const BUSY_CAP = 900;
 function insets() {
   const box = id => document.getElementById(id), r = box('info'), lg = box('log');
   const wide = innerWidth > 900;
+  if (SET.lunar && wide) {  // lunar: tasks left, health (or the note) right, activity line on top, chips below
+    const hb = box('health'), side = r.style.display === 'block' ? r.offsetWidth : hb.hidden ? 0 : hb.offsetWidth;
+    return { l: document.body.classList.contains('notasks') ? 60 : box('board').getBoundingClientRect().right, r: side, t: topH() + 40, b: 60 };
+  }
   return {
     l: wide ? box('board').getBoundingClientRect().right : 0,
     r: (wide && r.style.display === 'block' ? r.offsetWidth : 0) + box('ctl').offsetWidth + 16,  // details panel + zoom buttons
@@ -347,7 +502,8 @@ function legend() {
     const d = document.createElement('div');
     const dot = document.createElement('i'); dot.style.background = `rgb(${c.rgb})`; dot.style.color = `rgb(${c.rgb})`;
     if (c.sides) { dot.style.borderRadius = '0'; dot.style.clipPath = `polygon(${poly(c.sides, (cs, sn) => `${50 + 50 * cs}% ${50 + 50 * sn}%`)})`; }
-    d.appendChild(dot); d.appendChild(document.createTextNode(counts[k] ? `${c.name} (${counts[k]})` : c.name)); el.appendChild(d);
+    d.appendChild(dot); d.appendChild(document.createTextNode(counts[k] && !SET.lunar ? `${c.name} (${counts[k]})` : c.name)); el.appendChild(d);
+    if (SET.lunar && counts[k]) d.dataset.n = counts[k];
     d.dataset.cat = k; d.onclick = () => showCat(catFocus === k ? null : k);
     if (k === 'subagent') d.onclick = () => { const s = Object.keys(active).find(n => active[n].kind === 'agent'); if (s) focusWho(s, lastLog); };
   }
@@ -359,7 +515,7 @@ function legend() {
   const dot = document.createElement('i'); dot.style.background = `rgb(${HI})`; dot.style.color = `rgb(${HI})`;
   d.appendChild(dot); d.appendChild(document.createTextNode('path')); el.appendChild(d);
   d.onclick = () => { select(null); touched = false; fitHighlight(); };
-  [...el.children].forEach(c => { c.style.cursor = 'pointer'; c.title = 'Click to highlight'; });
+  [...el.children].forEach(c => { c.style.cursor = 'pointer'; c.title = (c.dataset.n ? c.dataset.n + ' stars. ' : '') + 'Click to highlight'; });
   markLegend();
   legendHeight();
 }
@@ -404,7 +560,7 @@ function drawCat(t) {
   }
   cx.restore();
   const members = nodes.filter(n => n.cat === catFocus), labels = members.length <= 45 || view.k > 1.3;
-  cx.font = 'bold 13px ui-monospace, Consolas, monospace'; cx.textAlign = 'center';
+  cx.font = `bold 13px ${FONT}`; cx.textAlign = 'center';
   for (const n of members) {
     const [x, y] = S(n.d);
     star(n, x, y, .7 + .3 * ((Math.sin(t * n.sp + n.ph) + 1) / 2), true);
@@ -549,7 +705,7 @@ function fitTo(list, maxK, instant) {
   const k = Math.min(maxK, usableW / (x1 - x0 + 1), usableH / (y1 - y0 + 1));
   animateTo({ k, x: -(x0 + x1) / 2 * k + (ins.l - ins.r) / 2, y: -(y0 + y1) / 2 * k + (ins.t - ins.b) / 2 }, instant);
 }
-const fitAll = () => fitTo(nodes, 3);
+const fitAll = () => fitTo(SET.lunar && uniBox[BUNI] ? nodes.filter(n => n.uni === BUNI) : nodes, 3);  // lunar: frame the picked universe between the panels
 function fitHighlight(instant) {
   const hl = nodes.filter(n => hiN.has(n.id));
   if (!hl.length) return fitTo(nodes, 3, instant);
@@ -565,11 +721,19 @@ const neighbours0 = n => { const s = new Map(); edges.forEach(e => { if (e.a ===
 
 // corner points of a regular polygon, first corner straight up
 const poly = (sides, f) => [...Array(sides)].map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / sides; return f(Math.cos(a), Math.sin(a)); });
+const back = n => SET.lunar && n.uni in UNI && n.uni !== BUNI && uniBox[BUNI];  // lunar: the universe not picked fades back, unlabelled
+const GLOW = {};
+function glow(rgb) {
+  if (GLOW[rgb]) return GLOW[rgb];
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return GLOW[rgb] = c;
+}
 function star(n, x, y, tw, boost) {
   const c = CAT[n.cat], rgb = c.rgb, r = radius(n) * (.85 + .3 * tw) * (boost && n !== MAIN ? 1.5 : 1), halo = n === MAIN ? 7 : n.sun ? 5 : n.cat === 'agent' || n.cat === 'subagent' ? 5.5 : 4;
-  const g = cx.createRadialGradient(x, y, 0, x, y, r * halo);
-  g.addColorStop(0, `rgba(${rgb},${(.25 + .25 * tw) * (boost ? 1.6 : 1)})`); g.addColorStop(1, `rgba(${rgb},0)`);
-  cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * halo, 0, 6.3); cx.fill();
+  const ga = cx.globalAlpha, R = r * halo;  // the halo is a stamp made once per colour, not a new gradient per star per frame
+  cx.globalAlpha = ga * Math.min(1, (.25 + .25 * tw) * (boost ? 1.6 : 1)); cx.drawImage(glow(rgb), x - R, y - R, 2 * R, 2 * R); cx.globalAlpha = ga;
   cx.fillStyle = `rgba(${rgb},${boost ? 1 : .55 + .45 * tw})`; shapePath(n.cat, x, y, r); cx.fill();
 }
 // outline of a star's kind, as a new path: polygon for agents, skills and entities (a bit bigger, so it reads as
@@ -592,10 +756,25 @@ function viewRect() {
 let taskLinks = new Map(), taskProg = new Map();
 const pips = done => '●'.repeat(Math.round(done / 20)) + '○'.repeat(5 - Math.round(done / 20));
 function draw(t) {
+  if (W < 1 || H < 1) return;  // no size yet (a hidden tab): nothing to draw
   vr = viewRect(); markers = [];
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (idleAmt > .002) return drawCradle(t);
   cx.fillStyle = BG; cx.fillRect(0, 0, W, H);
-  for (const s of dust) {
+  if (SET.lunar) lunarSky(1);
+  if (SET.lunar) {  // every universe in its cradle (soft core glow, three slow gimbal rings): the picked one bright, the others dim
+    const tt = still ? 8 : t, bs = Object.keys(uniBox).length ? Object.entries(uniBox) : skyBox ? [['', skyBox]] : [];
+    bs.forEach(([u, b], i) => {
+      const [ux, uy] = S(b), R = Math.max(1, b.r * view.k * .9), a = u === BUNI || bs.length < 2 ? 1 : .5, ph = i * 2.1;  // ph: out of step with each other
+      const g = cx.createRadialGradient(ux, uy, 0, ux, uy, R * .75);
+      g.addColorStop(0, `rgba(200,240,255,${.16 * a})`); g.addColorStop(.4, `rgba(94,224,255,${.05 * a})`); g.addColorStop(1, 'rgba(94,224,255,0)');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(ux, uy, R * .75, 0, 6.3); cx.fill();
+      cradleRing(ux, uy, R * 1.12, 1.18, .18, tt * .05 + ph, .22 * a, tt * .03 + ph);
+      cradleRing(ux, uy, R * 1.0, 1.45, -.42, -tt * .07 - ph, .28 * a, tt * .05 + .4 + ph);
+      cradleRing(ux, uy, R * .9, .35, 1.2, tt * .04 + ph, .12 * a, .7 - tt * .04 + ph);
+    });
+  }
+  for (const s of SET.lunar ? [] : dust) {  // the lunar sky has no decorative stars: every dot is a note
     cx.fillStyle = `rgba(200,230,215,${.15 + .25 * (still ? .5 : (Math.sin(t * s.s + s.p) + 1) / 2)})`;
     cx.fillRect(s.x, s.y, s.r, s.r);
   }
@@ -604,20 +783,26 @@ function draw(t) {
     gr.addColorStop(0, `rgba(${UNI[u]},.07)`); gr.addColorStop(1, `rgba(${UNI[u]},0)`);
     cx.fillStyle = gr; cx.fillRect(x - r, y - r, 2 * r, 2 * r);
     const [tx, ty] = S({ x: b.left, y: b.top });
-    cx.font = `bold ${Math.round(Math.max(14, Math.min(32, 24 * view.k)))}px ui-monospace, Consolas, monospace`; cx.textAlign = 'left';
-    if (SET.uniNames) { cx.fillStyle = `rgba(${UNI[u]},.75)`; cx.fillText(u, Math.max(tx, vr.x0 + 6), Math.max(ty - 26, vr.y0 + 20)); }  // kept inside the visible graph area
+    cx.font = `bold ${Math.round(Math.max(14, Math.min(32, 24 * view.k)))}px ${FONT}`; cx.textAlign = 'left';
+    if (SET.uniNames) { cx.fillStyle = `rgba(${UNI[u]},${SET.lunar && u !== BUNI ? .25 : .75})`; cx.fillText(u, Math.max(tx, vr.x0 + 6), Math.max(ty - 26, vr.y0 + 20)); }  // kept inside the visible graph area
   }
   cx.lineWidth = Math.max(.6, Math.min(1.2, view.k * .8));
-  for (const e of edges) if (!e.x) {  // every link inside a universe drawn plainly; new ones get a fading glow on top below
-    const [x1, y1] = S(e.a.d), [x2, y2] = S(e.b.d);
-    cx.strokeStyle = `rgba(${EDGE},${.16 + .1 * (still ? .5 : (Math.sin(t * .9 + e.ph) + 1) / 2)})`;
-    cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+  {  // every link inside a universe drawn plainly; new ones get a fading glow on top below.
+    // ponytail: 4 brightness buckets = 4 strokes a frame instead of one per link (1500+), what keeps it at 120 fps
+    const B = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+    for (const e of edges) if (!e.x) {
+      const [x1, y1] = S(e.a.d), [x2, y2] = S(e.b.d), v = still ? .5 : (Math.sin(t * .9 + e.ph) + 1) / 2, p = B[Math.min(3, Math.floor(v * 4))];
+      p.moveTo(x1, y1); p.lineTo(x2, y2);
+    }
+    B.forEach((p, i) => { cx.strokeStyle = `rgba(${EDGE},${.16 + .1 * (i + .5) / 4})`; cx.stroke(p); });
   }
   for (const n of nodes) {
     const [x, y] = S(n.d);
     if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
+    cx.globalAlpha = back(n) ? .35 : 1;
     star(n, x, y, still ? .6 : (Math.sin(t * n.sp + n.ph) + 1) / 2, n === hover);
   }
+  cx.globalAlpha = 1;
   for (const [id, done] of taskProg) {  // five pips beside the note: filled = done, 20% each
     const n = byId[id]; if (!n) continue;
     const [x, y] = S(n.d), r = radius(n), on = Math.round(done / 20);  // same count as pips()
@@ -638,7 +823,7 @@ function draw(t) {
     cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
   }
   cx.restore();
-  cx.font = 'italic 13px ui-monospace, Consolas, monospace'; cx.textAlign = 'center';
+  cx.font = `italic 13px ${FONT}`; cx.textAlign = 'center';
   cx.fillStyle = `rgba(${HI},${.7 + .3 * pulse})`;
   for (const e of edges) if (e.hi && !e.x) { const [x1, y1] = S(e.a.d), [x2, y2] = S(e.b.d); cx.fillText(e.k, (x1 + x2) / 2, (y1 + y2) / 2 - 8); }
   for (const id of hiN) {
@@ -652,10 +837,10 @@ function draw(t) {
     cx.fillStyle = '#ebf5f0'; cx.beginPath(); cx.arc(x, y, r * .35, 0, 6.3); cx.fill();
   }
   cx.restore();  // end of the fading glow
-  cx.font = 'bold 14px ui-monospace, Consolas, monospace'; cx.fillStyle = '#d9e6e0';
+  cx.font = `bold 14px ${FONT}`; cx.fillStyle = '#d9e6e0';
   for (const n of nodes) {
     const show = hiN.has(n.id) || n === hover || (view.k > 1.8 && n.kind === 'note');
-    if (!show || (pinned && n !== hover) || ((n.cat === 'agent' || n.cat === 'skill') && active[label(n.id)])) continue;  // working ones have their own label
+    if (!show || (back(n) && n !== hover) || (pinned && n !== hover) || ((n.cat === 'agent' || n.cat === 'skill') && active[label(n.id)])) continue;  // working ones have their own label
     const [x, y] = S(n.d);
     cx.fillText(label(n.id), x, y + (n.sun ? radius(n) + 18 : hiN.has(n.id) ? 24 : -10));
   }
@@ -676,7 +861,7 @@ const pctRgb = p => {
 };
 let planPct = null;
 function drawFrame(t) {
-  if (!SET.frame) return;  // hidden in settings
+  if (!SET.frame || SET.lunar) return;  // hidden in settings; the lunar theme has no frame
   const { x0, y0, x1, y1 } = vr;
   if (x1 - x0 < 80 || y1 - y0 < 80) return;
   const rgb = planPct == null ? CAT.main?.rgb || '79,192,141' : pctRgb(planPct);  // same green-to-red as the top bar
@@ -739,7 +924,7 @@ function drawWork(who, x, y, r, rgb, list, busy, pulse, t, shrink = 1) {
     text(s + ' ›', R ? px - 12 : L ? px + 12 : Math.min(Math.max(px, vr.x0 + m + hw), vr.x1 - m - hw), py + (L || R ? 4 : T ? 22 : -12));
     markers.push({ x: px, y: py, n });
   };
-  cx.save(); cx.lineCap = 'round'; cx.font = '13px ui-monospace, Consolas, monospace';
+  cx.save(); cx.lineCap = 'round'; cx.font = `13px ${FONT}`;
   let ax = x, ay = y;  // lines start at the actor, or at its own edge marker when the actor is off-screen
   const away = !inside(x, y);
   if (away) { const cx0 = (vr.x0 + vr.x1) / 2, cy0 = (vr.y0 + vr.y1) / 2; [ax, ay] = edge(cx0, cy0, x, y); }
@@ -796,7 +981,7 @@ function drawMain(t) {
     cx.beginPath(); cx.arc(x, y, radius(MAIN) + 8 + ease(fp) * 70, 0, 6.3); cx.stroke();
   }
   cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, radius(MAIN) * .35, 0, 6.3); cx.fill();
-  cx.font = 'bold 15px ui-monospace, Consolas, monospace'; cx.textAlign = 'center'; cx.fillStyle = `rgb(${rgb})`;
+  cx.font = `bold 15px ${FONT}`; cx.textAlign = 'center'; cx.fillStyle = `rgb(${rgb})`;
   const bg = Object.values(active).filter(a => a.kind === 'agent').length;  // its turn ended, its background agents did not
   cx.fillText(YOU + (m ? (m.what === 'idle' ? (bg ? ` · waiting on ${bg} agent${bg > 1 ? 's' : ''}` : ' · idle') : busy ? ' · working' : ' · quiet') : ''), x, y - radius(MAIN) - 14);
 }
@@ -829,10 +1014,10 @@ function drawActive(t) {
     cx.save(); cx.shadowColor = `rgba(${rgb},1)`; cx.shadowBlur = 22 + 16 * pulse;
     star(n, x, y, .7 + .3 * pulse, true); cx.restore();
     cx.fillStyle = '#fff'; shapePath(n.cat, x, y, r * .35); cx.fill();
-    cx.font = 'bold 14px ui-monospace, Consolas, monospace'; cx.textAlign = 'center'; cx.fillStyle = `rgb(${rgb})`;
+    cx.font = `bold 14px ${FONT}`; cx.textAlign = 'center'; cx.fillStyle = `rgb(${rgb})`;
     cx.fillText(name + (a.kind === 'agent' ? ' · working' : ' · in use'), x, y - r - 30);
     const sub2 = sub && a.parent ? `spawned by ${a.parent === 'main' ? YOU : a.parent}` + (a.desc ? ' · ' : '') : '';  // who started it
-    if (sub2 || (a.desc && a.kind === 'agent')) { cx.font = '13px ui-monospace, Consolas, monospace'; cx.fillStyle = '#c9d8d1'; cx.fillText(sub2 + (a.desc || ''), x, y - r - 14); }
+    if (sub2 || (a.desc && a.kind === 'agent')) { cx.font = `13px ${FONT}`; cx.fillStyle = '#c9d8d1'; cx.fillText(sub2 + (a.desc || ''), x, y - r - 14); }
   }
 }
 
@@ -849,7 +1034,7 @@ function drawSelection(t) {
     cx.beginPath(); cx.moveTo(px, py); cx.lineTo(x, y); cx.stroke();
   }
   cx.restore();
-  cx.font = '13px ui-monospace, Consolas, monospace'; cx.textAlign = 'center';
+  cx.font = `13px ${FONT}`; cx.textAlign = 'center';
   for (const [m] of nb) {
     const [x, y] = S(m.d);
     star(m, x, y, 1, true);
@@ -861,12 +1046,175 @@ function drawSelection(t) {
   cx.save(); cx.shadowColor = `rgba(${rgb},1)`; cx.shadowBlur = 18;
   cx.strokeStyle = `rgba(${rgb},.95)`; cx.lineWidth = 2;
   shapePath(pinned.cat, px, py, r); cx.stroke(); cx.restore();
-  cx.font = 'bold 15px ui-monospace, Consolas, monospace'; cx.fillStyle = '#ffffff';
+  cx.font = `bold 15px ${FONT}`; cx.fillStyle = '#ffffff';
   cx.fillText(label(pinned.id), px, py + r + 16);
 }
 
 let raf = null;
-function loop(ms) { tick(ms); draw(ms / 1000); raf = still ? null : requestAnimationFrame(loop); }
+let lastDraw = 0;
+function loop(ms) {
+  idleEase(ms); tick(ms);
+  lastDraw = ms; draw(ms / 1000);  // every frame the screen offers (60, 120 Hz): no cap, idle included
+  raf = still ? null : requestAnimationFrame(loop);
+}
+
+// ---- lunar sky: soft haze and a faint lunar curve at the bottom (no decorative stars)
+let SKY = null;
+function lunarSky(a) {  // the haze, curve glow and grid never move: paint them once per window size, then stamp the image
+  if (W < 1 || H < 1) return;  // no size yet (a hidden tab): nothing to paint
+  if (!SKY || SKY.w !== W || SKY.h !== H || SKY.d !== dpr) {
+    const c = document.createElement('canvas'), keep = cx; c.width = W * dpr; c.height = H * dpr;
+    cx = c.getContext('2d'); cx.scale(dpr, dpr); paintSky(1); cx = keep; SKY = { c, w: W, h: H, d: dpr };
+  }
+  const ga = cx.globalAlpha; cx.globalAlpha = ga * a; cx.drawImage(SKY.c, 0, 0, W, H); cx.globalAlpha = ga;
+}
+function paintSky(a) {
+  const g = cx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .6);
+  g.addColorStop(0, `rgba(40,120,170,${.12 * a})`); g.addColorStop(1, 'rgba(40,120,170,0)');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  const ry = H * 1.5, cy = H * .9 + ry;
+  const lg = cx.createLinearGradient(0, H * .9, 0, H); lg.addColorStop(0, `rgba(120,200,230,${.07 * a})`); lg.addColorStop(1, 'rgba(120,200,230,0)');
+  cx.save(); cx.beginPath(); cx.ellipse(W / 2, cy, W * 1.25, ry, 0, 0, 6.3); cx.fillStyle = lg; cx.fill();
+  cx.clip(); cx.strokeStyle = `rgba(120,220,255,${.08 * a})`; cx.lineWidth = 1;  // the lunar ground: a perspective grid inside the curve
+  const y0 = H * .9, sp = W / 24;
+  for (let gx = -W * .6; gx < W * 1.6; gx += sp) { cx.beginPath(); cx.moveTo(W / 2 + (gx - W / 2) * .25, y0); cx.lineTo(gx, H); cx.stroke(); }
+  for (const f of [.11, .25, .43, .66, .95]) { const y = y0 + (H - y0) * f; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+  cx.restore(); cx.save();  // the curve's glow is not clipped
+  cx.strokeStyle = `rgba(140,230,255,${.35 * a})`; cx.lineWidth = 1.2; cx.shadowColor = 'rgba(94,224,255,.8)'; cx.shadowBlur = 12;
+  cx.beginPath(); cx.ellipse(W / 2, cy, W * 1.25, ry, 0, Math.PI * 1.3, Math.PI * 1.7); cx.stroke(); cx.restore();
+}
+
+// ---- idle "Cradle" screensaver: once Claude and the page have been quiet a while, and never while
+// Claude or an agent works, the panels fade and the active universe's REAL stars lift into 3D and turn inside three
+// gimbal rings. Any input wakes it; the stars settle back to their exact flat places in about 0.4 s.
+let idleOn = false, idleAmt = 0, idleT = null, lastInput = Date.now(), lastUsage = null;
+function busyNow() {
+  const m = lastLog.length ? lastLog.filter(e => e.who === 'main').pop() : null;
+  return (m && m.what !== 'idle' && (Date.now() / 1000 - m.ts) < BUSY_CAP) || Object.values(active).some(a => a.kind === 'agent');
+}
+let idleForce = false, idleAt = 0;  // a preview (#idle or the Settings button) stays on while Claude works
+function setIdle(on, force = false) {
+  if (on === idleOn) return;
+  idleForce = on && force; if (on) idleAt = Date.now();
+  idleOn = on; document.body.classList.toggle('idle', on);
+  if (on) renderIdleHud();
+  if (still) { idleAmt = on ? 1 : 0; frame(); }  // reduced motion: a still frame, no turning
+}
+// screensaver: Claude and every agent idle for a minute and the page untouched for a minute.
+// calm: while Claude works and the page sits untouched for 8 s, the side panels fade so the universe has the screen
+let lastBusy = Date.now();
+setInterval(() => {
+  const busy = busyNow(), now = Date.now(), quiet = now - lastInput; if (busy) lastBusy = now;
+  if (!idleOn && SET.idle && quiet > 60e3 && now - lastBusy > 60e3 && !document.hidden) setIdle(true);
+  else if (idleOn && !idleForce && busy) setIdle(false);
+  const open = pinned || document.querySelector('#tm.on') || !document.getElementById('setbox').hidden || document.activeElement?.closest?.('input, textarea');
+  document.body.classList.toggle('calm', SET.lunar && busy && !idleOn && quiet > 8e3 && !open);
+}, 1000);
+if (location.hash === '#idle') setTimeout(() => setIdle(true, true), 1500);  // preview the screensaver now: open the page with #idle
+for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, e => {
+  if (idleOn && ev === 'pointermove' && Date.now() - idleAt < 1500) return;  // the hand still on the mouse after Preview does not wake it
+  lastInput = Date.now(); document.body.classList.remove('calm');
+  if (!idleOn) return;
+  setIdle(false);
+  if (ev !== 'pointermove') { e.stopPropagation(); e.preventDefault(); }  // the waking touch only wakes; it never clicks
+}, { capture: true, passive: false });
+function idleEase(ms) {
+  const dt = idleT == null ? 0 : Math.min(.1, (ms - idleT) / 1000); idleT = ms;
+  const goal = idleOn ? 1 : 0;
+  idleAmt += (goal - idleAmt) * Math.min(1, dt * (idleOn ? 1.2 : 8));  // fade in slowly, wake fast
+  if (Math.abs(goal - idleAmt) < .002) idleAmt = goal;
+}
+function renderIdleHud() {
+  const d = new Date(), q = id => document.getElementById(id);
+  q('ihclk').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  q('ihdate').textContent = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const w = lastUsage?.plan?.seven_day;
+  if (w) { const c = w.pct >= 90 ? '255,70,95' : w.pct >= 70 ? '255,190,70' : '207,230,238';
+    q('ihweek').innerHTML = `Week<span class="m" style="--c:rgb(${c})"><i style="width:${Math.min(100, w.pct)}%"></i></span><span style="color:rgb(${c})">${w.pct}%</span>` +
+      (w.resets ? `<div class="rs">Resets ${new Date(Date.parse(w.resets) + 30000).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</div>` : ''); }
+  const avg = x => Math.round(Object.values(x.axes).reduce((a, b) => a + b, 0) / Object.keys(x.axes).length);
+  if (lastHealth) q('ihidx').innerHTML = Object.entries(lastHealth).map(([u, x]) => `${u}<b class="${u === BUNI ? '' : 'o'}">${avg(x)}</b>`).join('');
+  const m = lastLog.filter(e => e.who === 'main').pop();
+  q('ihme').innerHTML = `<div>Claude ${m && m.what === 'idle' ? 'idle ' + Math.round((Date.now() / 1000 - m.ts) / 60) + 'm' : 'working'}</div><div>Move or press a key to wake</div>`;
+}
+function cradleRing(x0, y0, R, tiltX, tiltZ, spin, alpha, marker) {
+  const pts = [], at = a => {  // a point on the ring at angle a, after the tilts and spin
+    let x = Math.cos(a) * R, y = 0, z = Math.sin(a) * R;
+    [y, z] = [y * Math.cos(tiltX) - z * Math.sin(tiltX), y * Math.sin(tiltX) + z * Math.cos(tiltX)];
+    [x, z] = [x * Math.cos(spin) + z * Math.sin(spin), -x * Math.sin(spin) + z * Math.cos(spin)];
+    [x, y] = [x * Math.cos(tiltZ) - y * Math.sin(tiltZ), x * Math.sin(tiltZ) + y * Math.cos(tiltZ)];
+    const f = 4 * R / (4 * R + z); return [x0 + x * f, y0 + y * f, z];
+  };
+  for (let k = 0; k <= 120; k++) pts.push(at(k / 120 * 6.283));
+  for (const front of [false, true]) {  // two strokes per ring (back half dim, front half bright), not 120
+    cx.beginPath();
+    for (let k = 0; k < 120; k++) { const [p, q] = [pts[k], pts[k + 1]]; if ((p[2] < 0) !== front) continue; cx.moveTo(p[0], p[1]); cx.lineTo(q[0], q[1]); }
+    cx.strokeStyle = `rgba(140,230,255,${alpha * (front ? 1 : .35)})`; cx.lineWidth = front ? 1.3 : .8; cx.stroke();
+    cx.fillStyle = `rgba(140,230,255,${alpha * (front ? .9 : .3)})`;
+    for (let k = 0; k < 120; k += 6) if ((pts[k][2] < 0) === front) cx.fillRect(pts[k][0] - 1, pts[k][1] - 1, 2, 2);
+  }
+  const m = at(marker * 6.283);  // exact angle every frame: the diamond glides, it does not hop between the 120 drawn points
+  cx.save(); cx.translate(m[0], m[1]); cx.rotate(Math.PI / 4); cx.globalAlpha *= alpha / .3;
+  cx.fillStyle = 'rgba(94,224,255,.95)'; cx.shadowColor = 'rgb(94,224,255)'; cx.shadowBlur = 10; cx.fillRect(-3.5, -3.5, 7, 7); cx.restore();
+}
+function drawCradle(t) {
+  const a = ease(idleAmt), tt = still ? 8 : t;
+  cx.fillStyle = BG; cx.fillRect(0, 0, W, H);
+  lunarSky(1);
+  const X0 = W / 2 + Math.sin(tt / 40) * 6, Y0 = H / 2 + 20 + Math.cos(tt / 53) * 4;  // a slow drift against screen burn-in
+  const u = uniBox[BUNI] ? BUNI : null, b = u && uniBox[u], inU = n => !u || n.uni === u;
+  const list = nodes.filter(inU);
+  const ox = b ? b.x : 0, oy = b ? b.y : 0, R = b ? b.r : Math.max(200, ...list.map(n => Math.hypot(n.d.x, n.d.y)));
+  const k2 = .23 * Math.min(W, H) / R, ang = tt * .08, ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(.25), st = Math.sin(.25);
+  const P = new Map();
+  for (const n of list) {  // depth from the distance to the universe's centre: the flat disc becomes a ball
+    const [fx, fy] = S(n.d), lx = n.d.x - ox, ly = n.d.y - oy;
+    const z0 = Math.sqrt(Math.max(0, R * R - lx * lx - ly * ly)) * ((n.hz ??= hash(n.id + 'z')) * 2 - 1) * .8;
+    const x = lx * ca + z0 * sa, z = -lx * sa + z0 * ca, y = ly * ct - z * st, z2 = ly * st + z * ct, f = 2.2 * R / (2.2 * R + z2);
+    P.set(n, [fx + (X0 + x * k2 * f - fx) * a, fy + (Y0 + y * k2 * f - fy) * a, f]);
+  }
+  const RR = R * k2;
+  cradleRing(X0, Y0, RR * 1.5, 1.18, .18, tt * .05, .22 * a, tt * .03);
+  cradleRing(X0, Y0, RR * 1.32, 1.45, -.42, -tt * .07, .3 * a, tt * .05 + .4);
+  cradleRing(X0, Y0, RR * 1.15, .35, 1.2, tt * .04, .18 * a, .7 - tt * .04);
+  const ou = u && Object.keys(UNI).find(k => k !== u && uniBox[k]), ob = ou && uniBox[ou];  // the other universe: a faded moon in orbit
+  const oa = tt * .03, OX = X0 + Math.cos(oa) * RR * 1.8, OY = Y0 - RR * .15 + Math.sin(oa) * RR * .4, k3 = ob ? Math.min(k2 * .4, RR * .32 / ob.r) : 0;
+  cx.save();
+  for (const n of nodes) if (!inU(n)) {
+    const [fx, fy] = S(n.d), moon = ob && n.uni === ou, tx = moon ? OX + (n.d.x - ob.x) * k3 : fx, ty = moon ? OY + (n.d.y - ob.y) * k3 : fy;
+    const px = fx + (tx - fx) * a, py = fy + (ty - fy) * a;
+    if (moon && a > .5) { cx.globalAlpha = (Math.sin(oa) > 0 ? .7 : .45) * a; cx.fillStyle = `rgb(${CAT[n.cat].rgb})`; cx.fillRect(px - .8, py - .8, 1.6, 1.6); continue; }
+    cx.globalAlpha = moon ? 1 - a + a * (Math.sin(oa) > 0 ? .4 : .22) : 1 - a;
+    star(n, px, py, .5, false);
+  }
+  cx.font = `11px ${FONT}`; cx.textAlign = 'center'; cx.fillStyle = `rgba(138,163,173,${.8 * a})`;
+  if ('letterSpacing' in cx) cx.letterSpacing = '3px';
+  if (u) cx.fillText(u.toUpperCase(), X0, Y0 - RR * 1.08 - 14);
+  if (ob) { cx.globalAlpha = .55; cx.fillText(ou.toUpperCase(), OX, OY - ob.r * k3 - 12); }
+  cx.restore();
+  cx.lineWidth = .7;
+  const E = edges.filter(e => !e.x && P.has(e.a) && P.has(e.b));
+  { const L = [.03, .05, .07, .09].map(() => new Path2D());  // 4 depth buckets: 4 strokes, not one per link
+    for (const e of E) { const A = P.get(e.a), B = P.get(e.b), al = Math.max(.03, .1 * Math.min(A[2], B[2]) - .02), p = L[Math.max(0, Math.min(3, Math.round((al - .03) / .02)))];
+      p.moveTo(A[0], A[1]); p.lineTo(B[0], B[1]); }
+    L.forEach((p, i) => { cx.strokeStyle = `rgba(${EDGE},${.03 + .02 * i})`; cx.stroke(p); }); }
+  if (E.length && !still) for (let k = 0; k < 5; k++) {  // now and then a pulse runs along a link
+    const e = E[(Math.floor(t / 2.5) * 7 + k * 53) % E.length], ph = (t / 2.5 + k * .2) % 1, A = P.get(e.a), B = P.get(e.b);
+    const px = A[0] + (B[0] - A[0]) * ph, py = A[1] + (B[1] - A[1]) * ph, g = cx.createRadialGradient(px, py, 0, px, py, 8);
+    g.addColorStop(0, `rgba(200,250,255,${.9 * a})`); g.addColorStop(1, 'rgba(94,224,255,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(px, py, 8, 0, 6.3); cx.fill();
+  }
+  for (const n of [...list].sort((p, q) => P.get(p)[2] - P.get(q)[2])) {
+    const [x, y, f] = P.get(n); cx.globalAlpha = Math.max(.25, Math.min(1, 1 - a + a * (.35 + (f - .75) * 1.6)));
+    star(n, x, y, still ? .6 : (Math.sin(t * n.sp + n.ph) + 1) / 2, false);
+  }
+  cx.globalAlpha = 1;
+  const [mx, my] = S(MAIN.d), cxm = mx + (X0 - mx) * a, cym = my + (Y0 - my) * a, br = .75 + .25 * Math.sin(tt * 1.4);  // Claude: the bright core
+  const g = cx.createRadialGradient(cxm, cym, 0, cxm, cym, 70); g.addColorStop(0, `rgba(${CAT.main.rgb},${.55 * br * a})`); g.addColorStop(1, `rgba(${CAT.main.rgb},0)`);
+  cx.fillStyle = g; cx.beginPath(); cx.arc(cxm, cym, 70, 0, 6.3); cx.fill();
+  star(MAIN, cxm, cym, .8, false);
+  cx.strokeStyle = `rgba(255,255,255,${.75 * a})`; cx.lineWidth = 1; cx.beginPath(); cx.arc(cxm, cym, 18, 0, 6.3); cx.stroke();
+  for (let k = 0; k < 4; k++) { const q = tt * .6 + k * Math.PI / 2; cx.beginPath(); cx.moveTo(cxm + Math.cos(q) * 23, cym + Math.sin(q) * 23); cx.lineTo(cxm + Math.cos(q) * 31, cym + Math.sin(q) * 31); cx.stroke(); }
+}
 function frame() { if (still || raf === null) { tick(performance.now()); draw(performance.now() / 1000); } }
 
 const runDraft = {};
@@ -990,6 +1338,46 @@ document.getElementById('zmain').onclick = fitMain;
 const fitUni = u => { touched = true; select(null); fitTo(nodes.filter(n => n.uni === u), 3); };
 { const box = document.getElementById('setbox'), btn = document.getElementById('zset'), names = document.getElementById('s_uninames');
   names.checked = SET.uniNames;
+// one Work | Personal switch drives tasks, health and the sky
+function setUni(u) {
+  if (lastBoards && !lastBoards[u]) return;
+  if (u !== BUNI) seenTasks = null;  // a switch is not news: no glow on every task
+  BUNI = u; try { localStorage.setItem('vaultBoard', u); } catch (e) {}
+  if (lastBoards) renderBoard(lastBoards); healthKey = ''; renderHealth(lastHealth); markUni();
+  if (UNIS.length > 1) fitUni(u); else frame();
+}
+function markUni() { document.querySelectorAll('#useg button').forEach(b => b.classList.toggle('on', b.dataset.u === BUNI)); }
+
+document.querySelectorAll('#rail button').forEach(b => b.onclick = () => {
+  const p = b.dataset.p;
+  if (p === 'tasks') b.classList.toggle('on', !document.body.classList.toggle('notasks'));
+  if (p === 'log') b.classList.toggle('on', !document.getElementById('log').classList.toggle('min'));
+  if (p === 'set') document.getElementById('zset').click();
+});
+// Ctrl K: find a star and fly to it, or send the words to Claude, or add them as a task
+{ const ck = document.getElementById('ck'), ckl = document.getElementById('ckl'); let opts = [], cur = 0;
+  const say = t => { ck.placeholder = t; setTimeout(() => ck.placeholder = 'Search or ask Claude', 4000); };
+  const run = o => { ckl.hidden = true; ck.value = ''; ck.blur(); o.go(); };
+  const mark = () => [...ckl.children].forEach((d, i) => d.className = i === cur ? 'on' : '');
+  const list = () => {
+    const q = ck.value.trim(), ql = q.toLowerCase(); cur = 0;
+    opts = !q ? [] : [...nodes.filter(n => n !== MAIN && label(n.id).toLowerCase().includes(ql))
+        .sort((a, b) => (a.uni !== BUNI) - (b.uni !== BUNI) || label(a.id).length - label(b.id).length).slice(0, 6)
+        .map(n => ({ k: CAT[n.cat]?.name || n.cat, t: label(n.id), go: () => select(n) })),
+      { k: 'Ask Claude', t: q, go: () => { document.getElementById('atext').value = q; document.getElementById('askgo').click(); say('Sent to Claude'); } },
+      { k: 'Add task', t: q, go: () => { document.getElementById('ntext').value = q; document.getElementById('nadd').click(); say('Task added to ' + BUNI); } }];
+    ckl.innerHTML = ''; ckl.hidden = !opts.length;
+    for (const o of opts) { const d = el('div'); d.append(el('span', o.k, 'k'), el('span', o.t)); d.onmousedown = e => { e.preventDefault(); run(o); }; ckl.appendChild(d); }
+    mark();
+  };
+  ck.oninput = list;
+  ck.onkeydown = e => {
+    if (e.key === 'Escape') { ck.value = ''; list(); ck.blur(); }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && opts.length) { e.preventDefault(); cur = (cur + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length; mark(); }
+    if (e.key === 'Enter' && opts[cur]) run(opts[cur]);
+  };
+  ck.onblur = () => setTimeout(() => ckl.hidden = true, 150);
+  addEventListener('keydown', e => { if (SET.lunar && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); ck.focus(); ck.select(); } }); }
   names.onchange = () => { SET.uniNames = names.checked; saveSet(); frame(); };
   const frm = document.getElementById('s_frame');
   frm.checked = SET.frame;
@@ -997,6 +1385,9 @@ const fitUni = u => { touched = true; select(null); fitTo(nodes.filter(n => n.un
   const hl = document.getElementById('s_health');
   hl.checked = SET.health;
   hl.onchange = () => { SET.health = hl.checked; saveSet(); renderHealth(lastHealth); };
+  const id = document.getElementById('s_idle');
+  id.checked = SET.idle; id.onchange = () => { SET.idle = id.checked; saveSet(); };
+  document.getElementById('s_idleprev').onclick = () => { show(false); setIdle(true, true); };
   const show = on => { box.hidden = !on; btn.setAttribute('aria-expanded', on); if (!on) return;
     const r = btn.getBoundingClientRect();  // beside the gear: to its left in the side column, above it in the bottom row
     if (r.left > 260) Object.assign(box.style, { top: r.top + 'px', right: innerWidth - r.left + 8 + 'px', left: 'auto', bottom: 'auto' });
@@ -1010,7 +1401,7 @@ addEventListener('keydown', e => {
   if (e.key === 'f') { touched = true; fitAll(); }
   if (e.key === 'h') { touched = false; select(null); fitHighlight(); }
   if (e.key === 'm') fitMain();
-  if (/^[1-9]$/.test(e.key) && UNIS[e.key - 1] && UNIS.length > 1) fitUni(UNIS[e.key - 1]);
+  if (/^[1-9]$/.test(e.key) && UNIS[e.key - 1] && UNIS.length > 1) setUni(UNIS[e.key - 1]);
   if (e.key === '+' || e.key === '=') zoomAt(1.3);
   if (e.key === '-') zoomAt(1 / 1.3);
   if (e.key === 'Escape') { showCat(null); select(null); }
@@ -1098,9 +1489,33 @@ function renderLog(log, now) {
               m.what === 'idle' ? 'idle' : now - m.ts < BUSY_CAP ? 'working' : 'quiet', 'main');
   const newest = log.length ? log[log.length - 1].ts : 0;
   document.getElementById('ago').textContent = newest ? `last event ${Math.round(now - newest)}s ago` : 'no events yet';
+  if (SET.lunar) {
+    const e = log[log.length - 1], ll = document.getElementById('logline'), open = !document.getElementById('log').classList.contains('min');
+    const key = e ? `${e.ts}|${e.who}|${e.what}|${e.detail}` : '-', tm = e ? `${new Date(e.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })} · ${open ? 'less' : 'more'}` : '';
+    if (key === ll.dataset.k) { const t = ll.querySelector('.llr:last-child .t'); if (t) t.textContent = tm; }
+    else {  // a new event: the old line slides up and out, the new one slides in and types itself out
+      ll.dataset.k = key;
+      const row = el('div', null, 'llr in');
+      if (e) { const d = el('span', null, 'dia'); d.style.color = actorColor(e.who); d.style.boxShadow = '0 0 6px currentColor';
+        row.append(d, el('span', e.who === 'main' ? 'Claude' : e.who, 'w'), el('span', '', 'd'), el('span', tm, 't')); }
+      else row.append(el('span', '', 'd'));
+      for (const old of ll.querySelectorAll('.llr')) { old.classList.remove('in'); old.classList.add('out'); setTimeout(() => old.remove(), 450); }
+      ll.appendChild(row);
+      const full = e ? `${e.what} ${e.detail || ''}`.trim() : 'No activity yet', span = row.querySelector('.d');
+      if (still || !ll.dataset.typed) { span.textContent = full; ll.dataset.typed = 1; }  // the first line after a load just appears
+      else { const t0 = performance.now(), dur = Math.min(700, 18 * full.length);
+        const step = ms => { const k = Math.min(1, (ms - t0) / dur); span.textContent = full.slice(0, Math.ceil(full.length * k)); if (k < 1 && span.isConnected) requestAnimationFrame(step); };
+        requestAnimationFrame(step); }
+    }
+    const mm = last.main, ag = Object.values(active).filter(a => a.kind === 'agent').length;
+    const st = !mm ? 'idle' : mm.what === 'idle' ? `idle · ${Math.max(0, Math.round((now - mm.ts) / 60))}m` : now - mm.ts < BUSY_CAP ? 'working' : 'quiet';
+    const cs = document.getElementById('cst'); cs.innerHTML = '';
+    const d = el('span', null, 'dia'); d.style.color = '#fff'; d.style.boxShadow = '0 0 8px #fff';
+    cs.append(d, el('b', 'Claude'), ` ${st}` + (ag ? ` · ${ag} agent${ag > 1 ? 's' : ''}` : ''));
+  }
   if (newest === lastLogTs) return;
-  lastLogTs = newest;
-  const stick = body.scrollTop + body.clientHeight >= body.scrollHeight - 8;
+  const prevTs = lastLogTs; lastLogTs = newest;
+  const stick = body.scrollTop + body.clientHeight >= body.scrollHeight - 8, top = body.scrollTop;
   body.innerHTML = '';
   for (const e of log) {
     const row = document.createElement('div'); row.className = 'row';
@@ -1111,11 +1526,13 @@ function renderLog(log, now) {
     add(e.what, 'what');
     add(e.detail || '', 'det');
     row.title = `${hhmmss(e.ts)} ${e.who} ${e.what} ${e.detail || ''}`;
+    if (prevTs && e.ts > prevTs && !still) row.classList.add('new');  // a new row fades and slides in
     row.style.cursor = 'pointer';
     row.onclick = () => { const n = nodeFromText(e.detail); n ? select(n) : focusWho(e.who, lastLog); };
     body.appendChild(row);
   }
-  if (stick) body.scrollTop = body.scrollHeight;
+  body.scrollTop = top;  // the rebuild keeps the place; then glide down to the new rows
+  if (stick) body.scrollTo({ top: body.scrollHeight, behavior: still ? 'auto' : 'smooth' });
 }
 
 // task board (the board file from vault-graph.json, default _global/now.md)
@@ -1159,17 +1576,23 @@ function renderBoard(bs) {
     .filter(([, p]) => p.pct >= 0 && p.done < 100)
     .sort((x, y) => (y[1].pct + .3 * Math.max(0, y[1].done)) - (x[1].pct + .3 * Math.max(0, x[1].done)))
     .slice(0, 3).map(([k], i) => [k, i + 1]));
-  for (const [sec, [icon, rgb]] of Object.entries(SEC)) {
-    const items = b[sec] || []; total += sec === 'Done' ? 0 : items.length;
-    const d = document.createElement('details'); d.open = openSec[sec];
-    d.ontoggle = () => openSec[sec] = d.open;
+  // lunar: everything that needs you comes first, in its own group
+  const youL = SET.lunar ? Object.entries(b).filter(([s]) => s !== 'Done').flatMap(([s, its]) => its.filter(it => prio(it).you).map(it => [s, it])) : [];
+  const youS = new Set(youL.map(([s, it]) => s + '|' + it));
+  const groups = [...(youL.length ? [['Needs you', ['', '255,190,70'], youL]] : []),
+    ...Object.entries(SEC).map(([s, v]) => [s, v, (b[s] || []).filter(it => !youS.has(s + '|' + it)).map(it => [s, it])])];
+  const GN = { Pending: 'Waiting on others', Done: 'Done' };
+  for (const [g, [icon, rgb], pairs] of groups) {
+    total += g === 'Done' ? 0 : pairs.length;
+    const d = document.createElement('details'); d.open = openSec[g] ?? true;
+    d.ontoggle = () => openSec[g] = d.open;
     const sm = document.createElement('summary');
-    const t = document.createElement('span'); t.textContent = `${icon} ${sec}`; t.style.color = `rgb(${rgb})`;
-    const n = document.createElement('span'); n.className = 'n'; n.textContent = items.length;
+    const t = document.createElement('span'); t.textContent = SET.lunar ? (GN[g] || g) : `${icon} ${g}`; t.style.color = SET.lunar && g !== 'Needs you' ? '' : `rgb(${rgb})`;
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = pairs.length;
     sm.appendChild(t); sm.appendChild(n); d.appendChild(sm);
     const ul = document.createElement('ul');
-    const ranked = items.map(it => ({ it, ...prio(it) })).sort((a, b) => b.pct - a.pct);
-    for (const { it, pct, you, text, done, sid } of ranked) {
+    const ranked = pairs.map(([sec, it]) => ({ sec, it, ...prio(it) })).sort((a, b) => b.pct - a.pct);
+    for (const { sec, it, pct, you, text, done, sid } of ranked) {
       const li = document.createElement('li'); li.title = clean(text);
       if (pct >= 0 || you) {
         const [lvl, rgb] = sev(pct);
@@ -1179,7 +1602,7 @@ function renderBoard(bs) {
         if (pct >= 0) li.appendChild(tag(`${pct}% ${lvl}`, 'sev'));
       }
       const r = rec.get(sec + '|' + it);
-      if (r) { const t = tag(`★ CONTINUE #${r}`, 'sev rec'); t.title = 'Recommended next: high priority' + (done > 0 ? ` and already ${done}% done` : ''); li.appendChild(t); li.classList.add('isrec'); }
+      if (r) { const t = tag(SET.lunar ? `Next up #${r}` : `★ CONTINUE #${r}`, 'sev rec'); t.title = 'Recommended next: high priority' + (done > 0 ? ` and already ${done}% done` : ''); li.appendChild(t); li.classList.add('isrec'); }
       if (sid && sec !== 'Done') li.appendChild(sessTag(sid));
       li.appendChild(tag(clean(text), 'txt'));
       const prog = sec === 'Done' ? 100 : done;
@@ -1193,7 +1616,8 @@ function renderBoard(bs) {
     d.appendChild(ul); box.appendChild(d);
   }
   seenTasks = now;
-  document.getElementById('boardn').innerHTML = (needYou ? `<span class="needyou">● ${needYou} need you</span>` : '') + `${total} active`;
+  document.getElementById('boardn').innerHTML = (needYou ? `<span class="needyou">${SET.lunar ? '' : '● '}${needYou} need you</span>` : '') + `${total} active`;
+  if (SET.lunar) { document.querySelector('#boardh > b').innerHTML = BUNI ? `Tasks <span>/ ${BUNI}</span>` : "Tasks"; markUni(); }
   filterBoard();
 }
 // task search: every word must appear in the task or its tags ("need you", "high", a session id); Esc clears
@@ -1234,7 +1658,22 @@ const left = s => { const m = Math.max(0, Math.round((Date.parse(s) - Date.now()
 function renderUsage(u) {
   const el = document.getElementById('usage');
   if (!u || !u.scanned) { el.textContent = 'usage: counting…'; return; }
-  planPct = u.plan?.five_hour?.pct ?? null;
+  planPct = u.plan?.five_hour?.pct ?? null; lastUsage = u;
+  if (SET.lunar) {
+    const a = u.all || {}, tk = document.getElementById('toks'), tp = { title: 'Claude Code tokens on this computer: input + output + cache writes' }, adv = u.advice || {};
+    tk.innerHTML = `Today <b>${fmtTok(u.day || 0)}</b><i>/</i>${a.total ? 'All time' : '7 days'} <b>${fmtTok(a.total || u.week || 0)}</b>`;
+    tk.title = tp.title + (adv.level && adv.level !== 'ok' ? '\n\n' + adv.text : '');
+    const at = s => new Date(Date.parse(s) + 30000);
+    const mtr = (id, lab, x, week) => {
+      const e = document.getElementById(id); e.hidden = !x; if (!x) return;
+      const pct = x.pct ?? 0, hot = week ? pct >= 90 : false, warm = pct >= 70;
+      e.className = 'lun mtr' + (hot ? ' hot' : warm ? ' warm' : '');
+      e.innerHTML = `${lab}<span class="m"><i style="width:${Math.min(100, pct)}%"></i></span><b>${pct}%</b>` +
+        (week && x.resets ? ` · ${at(x.resets).toLocaleDateString([], { weekday: 'short' })}` : '');
+      e.title = x.resets ? `${lab}: ${pct}%, resets ${at(x.resets).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })} (${left(x.resets)} left)` : `${lab}: ${pct}%`;
+    };
+    mtr('m5', '5H', u.plan?.five_hour, false); mtr('mw', 'Week', u.plan?.seven_day, true);
+  }
   el.innerHTML = '';
   const part = (label, n, pct) => {
     const s = document.createElement('span'); s.className = 'u';
@@ -1261,7 +1700,7 @@ function renderUsage(u) {
 }
 const ago = t => { const m = Math.round((Date.now() / 1000 - t) / 60); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 function sessTag(sid) {
-  const s = SESS[sid], t = tag(`⧉ ${sid}${s && s.wmux && s.active ? ' · live in wmux' : s && s.too_big ? ' · too long' : s && s.active ? ' · open' : ''}`, 'sev sess');
+  const s = SESS[sid], t = tag(`${SET.lunar ? '' : '⧉ '}${sid}${s && s.wmux && s.active ? ' · live in wmux' : s && s.too_big ? ' · too long' : s && s.active ? ' · open' : ''}`, 'sev sess');
   t.title = s ? `Claude session ${s.id}\n"${s.title}"\nlast active ${ago(s.mtime)}\n${s.cwd}` : `session ${sid} (transcript not found)`;
   return t;
 }
@@ -1423,6 +1862,39 @@ function healthHtml(h) {
   }).join('');
 }
 let lastHealth = null, healthKey = '';
+// lunar Health panel: one universe, large radar on a target grid, then one slanted bar per axis
+const H_SUB = { Fresh: x => `${x.notes} notes · ${Math.round(x.notes * (100 - x.axes.Fresh) / 100)} untouched 30+ days`,
+  Linked: x => `${Math.round(x.notes * (100 - x.axes.Linked) / 100)} notes with no links`, Flow: x => `${x.done7} done this week · ${x.open} open`,
+  Unblocked: x => `${x.pending} waiting on others`, Integrity: x => x.secrets ? 'secrets found' : x.problems ? `${x.problems} problems (broken links)` : 'no broken links or secrets' };
+function lunarHealth(u, h) {
+  const x = h[u]; if (!x) return ''; const un = u || 'vault';  // one-universe vaults have no universe name
+  const a = x.axes, g = x.week_ago, K = Object.keys(a), avg = hAvg(a), d = g ? avg - hAvg(g) : null;
+  const R = 74, c = 148, cy = 140, ang = i => -Math.PI / 2 + i * 2 * Math.PI / K.length;
+  const pt = (i, v) => [c + Math.cos(ang(i)) * R * v / 100, cy + Math.sin(ang(i)) * R * v / 100];
+  const poly = f => K.map((k, i) => pt(i, f(k)).map(n => n.toFixed(1)).join(',')).join(' ');
+  let sv = `<svg width="296" height="282" viewBox="0 0 296 282" aria-hidden="true">`;
+  for (const f of [25, 50, 75, 100]) sv += `<circle cx="${c}" cy="${cy}" r="${R * f / 100}" fill="none" stroke="rgba(140,230,255,${f === 100 ? .25 : .09})"${f === 100 ? '' : ' stroke-dasharray="2 4"'}/>`;
+  for (let t = 0; t < 60; t++) { const q = t * Math.PI / 30, l = t % 5 ? 3 : 7;
+    sv += `<line x1="${(c + Math.cos(q) * (R + 6)).toFixed(1)}" y1="${(cy + Math.sin(q) * (R + 6)).toFixed(1)}" x2="${(c + Math.cos(q) * (R + 6 + l)).toFixed(1)}" y2="${(cy + Math.sin(q) * (R + 6 + l)).toFixed(1)}" stroke="rgba(140,230,255,${t % 5 ? .16 : .4})"/>`; }
+  K.forEach((k, i) => { const [p, q] = pt(i, 100); sv += `<line x1="${c}" y1="${cy}" x2="${p.toFixed(1)}" y2="${q.toFixed(1)}" stroke="rgba(140,230,255,.1)"/>`; });
+  if (g) sv += `<polygon points="${poly(k => g[k] ?? 0)}" fill="none" stroke="rgba(255,255,255,.4)" stroke-dasharray="3 3"/>`;
+  sv += `<polygon points="${poly(k => a[k])}" fill="rgba(94,224,255,.16)" stroke="rgb(94,224,255)" stroke-width="1.6" style="filter:drop-shadow(0 0 6px rgba(94,224,255,.8))"/>`;
+  K.forEach((k, i) => { const [p, q] = pt(i, a[k]), low = a[k] < 40, s = low ? 8 : 5;
+    sv += `<rect x="${(p - s / 2).toFixed(1)}" y="${(q - s / 2).toFixed(1)}" width="${s}" height="${s}" transform="rotate(45 ${p.toFixed(1)} ${q.toFixed(1)})" fill="${low ? 'rgb(255,70,95)' : '#fff'}"${low ? ' stroke="#fff"' : ''}/>`;
+    const [lx, ly] = pt(i, 130), cs = Math.cos(ang(i)), an = cs > .3 ? 'start' : cs < -.3 ? 'end' : 'middle';
+    sv += `<text x="${lx.toFixed(1)}" y="${(ly - 3).toFixed(1)}" text-anchor="${an}" letter-spacing="1.4">${k.toUpperCase()}</text>` +
+      `<text x="${lx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="${an}" style="font-size:14px;font-weight:600;fill:${low ? 'rgb(255,110,130)' : '#e8f4f8'}">${low ? '! ' : ''}${a[k]}</text>`; });
+  sv += '</svg>';
+  const dc = d == null ? '' : `<span class="delta" style="color:rgb(${d >= 0 ? '110,255,170' : '255,110,130'})">${d >= 0 ? '+' : '−'}${Math.abs(d)}</span>`;
+  const rows = K.map(k => { const v = a[k], dd = g && g[k] != null ? v - g[k] : 0, low = v < 40, col = low ? '255,70,95' : v >= 75 ? '110,255,170' : '255,190,70';
+    return `<div class="row" title="${H_TIP[k] || ''}"><div><span class="k">${k}</span><div class="sbar" style="--c:rgb(${col})"><i style="width:${v}%"></i></div>` +
+      `<b style="width:34px;text-align:right;font-weight:600;color:${low ? 'rgb(255,110,130)' : 'var(--text)'}">${low ? '!' : ''}${v}</b>` +
+      `<span style="width:28px;text-align:right;font-size:11.5px;color:${dd > 0 ? 'rgb(110,255,170)' : dd < 0 ? 'rgb(255,110,130)' : '#4e6670'}">${dd > 0 ? '+' : ''}${dd || '·'}</span></div>` +
+      `<div class="sub">${H_SUB[k] ? H_SUB[k](x) : ''}</div></div>`; }).join('');
+  return `<div class="hh"><b>Health <span>/ ${un}</span></b><span class="cap">${g ? 'vs last week' : ''}</span></div>` +
+    `<div style="display:flex;align-items:center;gap:10px"><span class="cap">${un} index</span><span class="score">${avg}</span>${dc}</div>` +
+    `<div class="sbar" style="--c:rgb(94,224,255);margin:8px 0 0"><i style="width:${avg}%"></i></div>${sv}${rows}`;
+}
 function renderHealth(h) {
   lastHealth = h;
   const el = document.getElementById('health');
@@ -1431,7 +1903,7 @@ function renderHealth(h) {
   const key = JSON.stringify(h);
   if (key === healthKey) return;  // redraw only when a score changes
   healthKey = key;
-  el.innerHTML = healthHtml(h);
+  el.innerHTML = SET.lunar ? lunarHealth(h[BUNI] ? BUNI : Object.keys(h)[0], h) : healthHtml(h);
 }
 
 let flashTimer, htmlVer = null;
@@ -1448,6 +1920,7 @@ async function poll() {
     SESS = st.sessions || {};
     renderUsage(st.usage);
     renderHealth(st.health);
+    if (idleOn) renderIdleHud();
     if (st.board_files) BOARD_FILES = st.board_files; else if (st.board_file) BOARD_FILES = { '': st.board_file };
     renderBoard(st.boards || (st.board && { '': st.board }));
     const names = Object.entries(active).filter(([, v]) => v.kind === 'agent').map(([k]) => k);

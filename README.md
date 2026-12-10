@@ -4,7 +4,7 @@
 
 Drop one `tools/` folder into an Obsidian (or any Markdown) vault. You get a self-healing index, fast search from the command line, a live graph of how your notes connect, a task board you can hand to Claude with one click, and Claude Code hooks that check your notes before every prompt.
 
-![The live graph: notes as stars, the task board on the left, agent activity at the bottom](docs/screenshots/main.png)
+![The live graph: notes as stars in their cradle, the task board on the left, the Health panel on the right, the latest Claude activity at the top](docs/screenshots/main.png)
 
 ## What it does
 
@@ -12,17 +12,21 @@ Drop one `tools/` folder into an Obsidian (or any Markdown) vault. You get a sel
 - **Self-healing indexes.** `heal.py` rebuilds `HOME.md` and one `_index.md` per repo, adds missing front-matter, repoints renamed wikilinks, and reports broken links and duplicate names.
 - **Secret scan.** Tokens and keys in notes are reported, and an optional git pre-commit hook blocks the commit.
 - **Search without an AI.** `search`, `note`, `related`, `path` and `entity` answer from the files in milliseconds. `path` also lights up the chain in the UI.
-- **Task board.** A plain Markdown file with five sections, priorities, progress bars, a "NEED YOU" glow for things only a person can do, and "CONTINUE #1..3" picks for what to do next. A task that links a note with `[[note]]` puts five progress pips beside that star, and clicking the star lists its tasks. Type a new task at the top of the board, or a free prompt for Claude under the activity panel.
+- **Task board.** A plain Markdown file with five sections, priorities, progress bars, a "NEED YOU" glow for things only a person can do, and "CONTINUE #1..3" picks for what to do next. A task that links a note with `[[note]]` puts five progress pips beside that star, and clicking the star lists its tasks. Add a task or ask Claude from the search box in the top bar (`Ctrl K`).
 - **One sky or two universes.** Keep everything in one graph, or [split it](#one-sky-or-two-universes) into universes such as work and personal: side by side on the page, never linked, one board each.
 - **Do it in Claude.** Click a task and Claude Code opens on it: it resumes the session the task came from, forks it if that session is open right now, or types the task into the live session when it runs in [wmux](#do-it-in-claude-and-wmux).
-- **Claude Code hooks.** Before each prompt, the top vault matches are added to Claude's context. Tool calls, subagents and skills show up live in the activity panel and as pulsing stars. A star they work on outside the view gets a marker on the frame edge; click it to fly there.
-- **Health radar.** One small radar per universe in the top-right corner, 0-100 on five axes: *Fresh* (notes changed in the last 30 days), *Linked* (notes with at least one link), *Flow* (tasks done this week vs still open), *Unblocked* (open tasks not waiting on others) and *Integrity* (no broken links or secrets). A dashed shape shows last week once a week of history exists. Turn it off under ⚙.
+- **Claude Code hooks.** Before each prompt, the top vault matches are added to Claude's context. Tool calls, subagents and skills show up live: the newest one types itself into the activity line under the search box (click it for the full log), and the stars they touch pulse. A star they work on outside the view gets a marker on the frame edge; click it to fly there.
+- **Health panel.** On the right, one score per universe and a radar, 0-100 on five axes: *Fresh* (notes changed in the last 30 days), *Linked* (notes with at least one link), *Flow* (tasks done this week vs still open), *Unblocked* (open tasks not waiting on others) and *Integrity* (no broken links or secrets). A dashed shape shows last week once a week of history exists. Turn it off in Settings (bottom of the left rail).
+- **Cradle look.** Each universe floats in slow gimbal rings over a lunar horizon. The picked universe is bright and centred between the panels; the others stay dim.
+- **Calm mode and screensaver.** While Claude works and you have not touched the page for 8 seconds, the side panels fade out so the sky is all you see; any input brings them back. After a minute with Claude idle and no input, the page turns into a screensaver: a clock and your vault orbiting in its cradle. Turn it off, or preview it, in Settings.
 - **Usage in the top bar.** Token counts from your local Claude Code transcripts. Plan limits (5-hour and weekly %) are available as an [opt-in](#security-notes).
 - **Standard library only.** Python 3.10+, no installs. The UI is one HTML file with no external requests.
 
-| Agents and skills | One task, ready to hand to Claude |
+| Agents at work | One task, ready to hand to Claude |
 |---|---|
-| ![Legend filtered to agents](docs/screenshots/agents.png) | ![Task modal with Do it in Claude](docs/screenshots/task-modal.png) |
+| ![Legend filtered to agents, with the busiest agents listed on the right](docs/screenshots/agents.png) | ![Task window with Do it in Claude](docs/screenshots/task-modal.png) |
+
+![The screensaver: a clock over the vault orbiting in its cradle](docs/screenshots/cradle.png)
 
 ## Quick start
 
@@ -87,10 +91,8 @@ personal/_global/now.md       the personal board
 personal/repos/<repo>/memory/
 ```
 
-![Two universes: work on the left, personal on the right, a board tab for each](docs/screenshots/universes.png)
-
-- **Page:** each universe is its own cluster, left to right in the order you list them, named at its top-left. Links between universes stay in a star's details but are not drawn and do not pull the clusters together. The centre star (YOU) moves between them to whatever Claude is working on. There is a fit button per universe (keys `1`, `2`, ...). Each board is its universe's sun: a bigger yellow star fixed at the centre. The ⚙ button holds display settings for this browser; the first one hides the universe names.
-- **Boards:** one per universe (`<universe>/<board>`), with a tab for each on the Tasks panel. A new task goes to the tab you are on. From the command line: `python tools/vault.py task --personal add next "..."`.
+- **Page:** each universe is its own cluster, left to right in the order you list them, named at its top-left. Links between universes stay in a star's details but are not drawn and do not pull the clusters together. The centre star (YOU) moves between them to whatever Claude is working on. A switch in the top bar (keys `1` to `9`) picks a universe: it is centred and drawn bright, the others dim, and the Tasks and Health panels follow it. Each board is its universe's sun: a bigger yellow star fixed at the centre. Settings, at the bottom of the left rail, hold display options for this browser; the first one hides the universe names.
+- **Boards:** one per universe (`<universe>/<board>`), The Tasks panel shows the board of the picked universe, and a new task goes there. From the command line: `python tools/vault.py task --personal add next "..."`.
 - **Indexes:** `heal.py` builds `HOME.md` with a section per universe, and the repo and global indexes inside each one.
 - **Files outside the universe folders** (a top-level `CLAUDE.md`, `.claude/agents/`) join the universe they link to most, or the last one in the list if they link to nothing.
 - **CLAUDE.md per universe:** each universe can keep its own `<universe>/CLAUDE.md` next to a top-level one that only holds the shared rules. Claude Code loads a nested `CLAUDE.md` on its own when it works on files in that folder.
@@ -186,7 +188,7 @@ Click a task, then **Do it in Claude**. The server:
 - if the task has `(s:...)` and that transcript exists: resumes it with `--resume`, or forks it with `--fork-session` when it was active in the last 10 minutes; if the transcript is over 20 MB it starts a fresh session with a pointer instead;
 - starts `claude --permission-mode <mode>` in the session's folder (or `launcher.cwd`, default the vault).
 
-**New task** at the top of the board adds a task to the tab you are on; **Add and do it** also opens Claude on it. The **prompt box** under the activity panel opens a new Claude session with whatever you type.
+Press `Ctrl K` (or click the search box in the top bar) and type: pick a star to fly to it, **Add task** to put the text on the board of the picked universe, or **Ask Claude** to open a new Claude session with it.
 
 **Type prompt** adds your own note to the prompt. **Mark done** moves the task to Done with your note. **Check if it's done** starts a fresh Claude session that checks live evidence for that one task, then moves it to Done or refreshes its status. **Copy prompt** puts the same prompt on the clipboard.
 
@@ -255,7 +257,7 @@ Run it every morning:
 ## Security notes
 
 - **Localhost only.** The server binds to `127.0.0.1`, stops after 30 minutes without requests, and serves only the page, `graph.json` and a status endpoint.
-- **Launcher guard.** `POST /do` needs the random token embedded in the page (other sites cannot read it), a `127.0.0.1` or `localhost` Host header, and the exact text of a task on the board. `POST /new` (the New task box) and `POST /ask` (the prompt box under the activity panel) need the same token and Host header. The prompt is passed through a file, never through shell parsing.
+- **Launcher guard.** `POST /do` needs the random token embedded in the page (other sites cannot read it), a `127.0.0.1` or `localhost` Host header, and the exact text of a task on the board. `POST /new` (Add task) and `POST /ask` (Ask Claude) need the same token and Host header. The prompt is passed through a file, never through shell parsing.
 - **Permission mode is `default`.** Launched sessions ask before running tools, as Claude Code normally does. You can set `launcher.permission_mode` to `bypassPermissions`. **Warning:** that lets the launched session run any command and edit any file without asking. The prompt asks Claude to check with you before anything public or irreversible, but nothing enforces it. Only turn it on for a vault and machine where you accept that.
 - **Plan usage is opt-in (`"plan_usage": true`).** It reads the OAuth access token from `~/.claude/.credentials.json` on each refresh (every 5 minutes) and sends it only to `https://api.anthropic.com/api/oauth/usage`. The token is never stored, logged or sent anywhere else. That endpoint is undocumented and may change or stop working; the top bar then falls back to local token counts. With it off (the default), the credentials file is never opened.
 - **Activity log.** Tool-call details are cut to 120 characters, and anything that looks like a token is replaced with `[redacted]`.
