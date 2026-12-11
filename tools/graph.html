@@ -207,7 +207,8 @@
   body.lunar #bar { background:linear-gradient(180deg,rgba(2,5,9,.8),rgba(2,5,9,0)); border:0; }
   body.lunar :is(#legend,#board,#log,#info,#setbox,#meet,#health,#tm .box) { border:0 !important; box-shadow:none !important; backdrop-filter:none !important; }
   body.lunar #board { background:linear-gradient(90deg,rgba(2,5,9,.62),rgba(2,5,9,.45) 75%,rgba(2,5,9,.15)); }
-  body.lunar #info { background:linear-gradient(270deg,rgba(2,5,9,.7),rgba(2,5,9,.5) 75%,rgba(2,5,9,.2)); }
+  body.lunar:has(#info[style*="block"]) #health { opacity:0 !important; pointer-events:none; }  /* a star's or a category's details take the right side: Health steps aside, no overlap */
+  body.lunar #info { z-index:3; background:linear-gradient(270deg,rgba(2,5,9,.7),rgba(2,5,9,.5) 75%,rgba(2,5,9,.2)); }
   body.lunar :is(#log,#legend,#setbox) { background:rgba(2,5,9,.5); }
   body.lunar :is(button,select,input,textarea) { border-color:transparent !important; background-color:rgba(140,230,255,.06); color:var(--text); font-family:inherit; }
   body.lunar #bar .t, body.lunar header b { letter-spacing:.16em; text-transform:uppercase; }
